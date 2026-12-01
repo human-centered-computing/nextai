@@ -37,3 +37,7 @@ Kişisel NextLife deposunda [mevcut NextAI uygulama klasörü](https://github.co
 ## NextDeveloper entegrasyonu
 
 NextDeveloper ilk aşamada sağlayıcıdan bağımsız yürütme sözleşmesini ve sağlayıcı adaptörlerini yönetir. NextAI gelecekte ortak yapay zekâ entegrasyon servisi olacak; sözleşmeler tekrar üretilmemeli, fabrika Codex veya başka bir modele bağlanmamalıdır. Yetenek, veri sınıfı, maliyet ve erişim politikaları istem dışında uygulanır.
+
+## 2026-12-01 local pilot
+
+ASSIST-only gateway, with no executed actions. An explicitly approved provider/model is required before any content leaves the service. This deployment has no configured model, as requested; manual work continues. Generated drafts require human selection/review and never submit owner scores or closure consent. See [implementation boundary and Docker commands](IMPLEMENTATION.md). Earlier framework planning remains historical; independent production review is pending.
