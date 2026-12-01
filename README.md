@@ -37,3 +37,7 @@ The personal NextLife repository contains an [existing NextAI app workspace](htt
 ## NextDeveloper integration
 
 NextDeveloper initially owns its provider-neutral execution contract and provider-specific adapters. NextAI is the future shared AI integration service; avoid duplicating provider contracts or coupling the factory to Codex or another model. Enforce capability, data classification, cost and access policies outside prompts.
+
+## 2026-12-01 local pilot
+
+ASSIST-only gateway, with no executed actions. An explicitly approved provider/model is required before any content leaves the service. This deployment has no configured model, as requested; manual work continues. Generated drafts require human selection/review and never submit owner scores or closure consent. See [implementation boundary and Docker commands](IMPLEMENTATION.md). Earlier framework planning remains historical; independent production review is pending.

@@ -37,3 +37,7 @@ Das persönliche NextLife-Repository enthält einen [bestehenden NextAI-Anwendun
 ## NextDeveloper-Integration
 
 NextDeveloper verwaltet zunächst seinen anbieterneutralen Ausführungsvertrag und anbieterspezifische Adapter. NextAI ist der künftige gemeinsame KI-Integrationsdienst; Anbieterverträge dürfen nicht dupliziert und die Fabrik nicht an Codex oder ein anderes Modell gekoppelt werden. Richtlinien zu Fähigkeiten, Datenklassifizierung, Kosten und Zugriff sind außerhalb von Prompts durchzusetzen.
+
+## 2026-12-01 local pilot
+
+ASSIST-only gateway, with no executed actions. An explicitly approved provider/model is required before any content leaves the service. This deployment has no configured model, as requested; manual work continues. Generated drafts require human selection/review and never submit owner scores or closure consent. See [implementation boundary and Docker commands](IMPLEMENTATION.md). Earlier framework planning remains historical; independent production review is pending.

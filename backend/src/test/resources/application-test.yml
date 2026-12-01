@@ -1,0 +1,9 @@
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://identity.example.invalid/realms/test
+          jwk-set-uri: https://unreachable.invalid/keys
+nextai:
+  institution-id: a5bbb209-9809-5982-b8a2-293ab3fd986b

@@ -1,0 +1,38 @@
+package org.hcc.nextai;
+import java.util.*;
+import java.time.Instant;
+import java.security.*;
+import java.security.interfaces.RSAPublicKey;
+import java.security.interfaces.RSAPrivateKey;
+import com.nimbusds.jose.jwk.*;
+import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import com.fasterxml.jackson.databind.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.*;
+import org.springframework.context.annotation.*;
+import org.springframework.test.context.*;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+import org.springframework.http.MediaType;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+@SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test") @Import(ApiTests.Tokens.class)
+class ApiTests {
+ static final String INSTITUTION="a5bbb209-9809-5982-b8a2-293ab3fd986b",ISSUER="https://identity.example.invalid/realms/test";
+ static final RSAKey KEY=key();
+ static RSAKey key(){try{var generator=KeyPairGenerator.getInstance("RSA");generator.initialize(2048);var pair=generator.generateKeyPair();return new RSAKey.Builder((RSAPublicKey)pair.getPublic()).privateKey((RSAPrivateKey)pair.getPrivate()).keyID("synthetic-key").build();}catch(Exception e){throw new IllegalStateException(e);}}
+ @TestConfiguration static class Tokens {@Bean JwtDecoder jwtDecoder() throws Exception{var decoder=NimbusJwtDecoder.withPublicKey(KEY.toRSAPublicKey()).build();decoder.setJwtValidator(SecurityConfiguration.validators(ISSUER,"nextai-api"));return decoder;}}
+ @Autowired MockMvc mvc;@Autowired ObjectMapper json;
+ String token(String client,String scope,String...roles){var encoder=new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(KEY)));var claims=JwtClaimsSet.builder().issuer(ISSUER).subject("synthetic-actor").audience(List.of("nextai-api")).issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(600)).claim("azp",client).claim("institution_id",scope).claim("realm_access",Map.of("roles",List.of(roles))).build();return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).build(),claims)).getTokenValue();}
+ static com.sun.net.httpserver.HttpServer server;static final java.util.concurrent.atomic.AtomicInteger calls=new java.util.concurrent.atomic.AtomicInteger();static final java.util.concurrent.atomic.AtomicInteger code=new java.util.concurrent.atomic.AtomicInteger(200);
+ @DynamicPropertySource static void provider(DynamicPropertyRegistry properties)throws Exception{server=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);server.createContext("/chat",exchange->{calls.incrementAndGet();byte[] body="{\"choices\":[{\"message\":{\"content\":\"Synthetic draft requiring human review.\"}}]}".getBytes(java.nio.charset.StandardCharsets.UTF_8);exchange.sendResponseHeaders(code.get(),body.length);exchange.getResponseBody().write(body);exchange.close();});server.start();properties.add("nextai.provider.approved",()->"true");properties.add("nextai.provider.model",()->"synthetic-model");properties.add("nextai.provider.endpoint",()->"http://127.0.0.1:"+server.getAddress().getPort()+"/chat");}
+ @AfterAll static void stop(){server.stop(0);}@BeforeEach void reset(){calls.set(0);code.set(200);}
+ @Autowired Access access;
+ @Test void everyDraftRequiresHumanReviewAndExecutesNoActions()throws Exception{mvc.perform(post("/api/nextai/voice/suggest").header("Authorization","Bearer "+token("nextlife-web",INSTITUTION,"nextai.create")).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic untrusted case text.\",\"language\":\"en\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.requiresHumanReview").value(true)).andExpect(jsonPath("$.verified").value(false)).andExpect(jsonPath("$.executedActions.length()").value(0));assertEquals(1,calls.get());}
+ @Test void missingScopeOrPermissionAndProviderFailureAreNotBypassed()throws Exception{for(String denied:List.of(token("nextlife-web",INSTITUTION),token("nextlife-web",UUID.randomUUID().toString(),"nextai.create")))mvc.perform(post("/api/nextai/voice/suggest").header("Authorization","Bearer "+denied).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic private case.\",\"language\":\"en\"}")).andExpect(status().isForbidden());assertEquals(0,calls.get());code.set(503);mvc.perform(post("/api/nextai/voice/suggest").header("Authorization","Bearer "+token("nextlife-web",INSTITUTION,"nextai.create")).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic private case.\",\"language\":\"en\"}")).andExpect(status().isServiceUnavailable());}
+ @Test void unapprovedProviderCannotReceiveData(){var api=new AssistApi(access,json,false,"http://127.0.0.1:"+server.getAddress().getPort()+"/chat","synthetic","");var jwt=Jwt.withTokenValue("synthetic").header("alg","RS256").subject("synthetic-actor").claim("institution_id",INSTITUTION).claim("realm_access",Map.of("roles",List.of("nextai.create"))).build();assertThrows(org.springframework.web.server.ResponseStatusException.class,()->api.suggest(jwt,new AssistApi.Task("Synthetic case content.","en")));assertEquals(0,calls.get());}
+}

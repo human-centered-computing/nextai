@@ -37,3 +37,7 @@ NextAI هو مساحة عمل تطبيق ضمن NextLife مخصصة لـخدما
 ## التكامل مع NextDeveloper
 
 يمتلك NextDeveloper في البداية عقد التنفيذ المستقل عن المزود والمحولات الخاصة بالمزودين. وNextAI هو خدمة التكامل المشتركة المستقبلية للذكاء الاصطناعي؛ تجنّب تكرار عقود المزودين أو ربط المصنع بـ Codex أو نموذج آخر. طبّق سياسات القدرات وتصنيف البيانات والتكلفة والوصول خارج المطالبات.
+
+## 2026-12-01 local pilot
+
+ASSIST-only gateway, with no executed actions. An explicitly approved provider/model is required before any content leaves the service. This deployment has no configured model, as requested; manual work continues. Generated drafts require human selection/review and never submit owner scores or closure consent. See [implementation boundary and Docker commands](IMPLEMENTATION.md). Earlier framework planning remains historical; independent production review is pending.

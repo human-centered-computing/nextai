@@ -1,0 +1,27 @@
+server:
+  port: ${PORT:8107}
+  max-http-request-header-size: 64KB
+spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${ISSUER_URI}
+          jwk-set-uri: ${JWKS_URI}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+nextai:
+  institution-id: ${INSTITUTION_ID}
+  security:
+    audience: nextai-api
+  provider:
+    approved: ${NEXTAI_PROVIDER_APPROVED:false}
+    endpoint: ${NEXTAI_PROVIDER_ENDPOINT:}
+    model: ${NEXTAI_MODEL:}
+    api-key: ${NEXTAI_PROVIDER_API_KEY:}
