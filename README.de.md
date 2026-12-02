@@ -41,3 +41,31 @@ NextDeveloper verwaltet zunächst seinen anbieterneutralen Ausführungsvertrag u
 ## 2026-12-01 local pilot
 
 ASSIST-only gateway, with no executed actions. An explicitly approved provider/model is required before any content leaves the service. This deployment has no configured model, as requested; manual work continues. Generated drafts require human selection/review and never submit owner scores or closure consent. See [implementation boundary and Docker commands](IMPLEMENTATION.md). Earlier framework planning remains historical; independent production review is pending.
+
+## Pilot für zentrale KI-Verwaltung — 2026-12-02
+
+Providers, Models und Connections verfügen nun über ein persistentes Backend-Register
+und eine NextLife-Verwaltung unter `/nextai`. Unterstützt werden OpenAI/Gemini/Anthropic
+API, Codex CLI, Gemini CLI, Ollama/Local und begrenztes Hybrid-Fallback. Die übrigen
+fünf Verwaltungsmenüs sind geplant. Bestehende Inhalte und Assistenz-Endpunkte bleiben
+erhalten. Neue Verbindungen starten deaktiviert und ohne Genehmigung. Die Verwaltung
+erfordert die NextID-Rolle `nextai.manage` und den Institutionsbereich; Rollen und
+Live-Anbieter werden nicht automatisch freigeschaltet.
+
+[Architektur, Betrieb und Sicherheit](docs/ARCHITECTURE.md) ·
+[Anbieterneutraler Gateway-v1-Vertrag](docs/gateway-v1.openapi.json).
+Tests: `mvn -f backend/pom.xml test`;
+`python3 -m unittest discover -s workers -p 'test_*.py'`.
+
+Das Gateway liefert Textentwürfe zur menschlichen Prüfung. Das Register unterstützt
+eine Instanz. Produktions-Audithistorie, verifizierte Kosten, Quoten, Live-Anbieter-/CLI-Tests
+und die Migration aller Verbraucher stehen aus. CLI-Isolation sowie Secret- und
+Token-Bereitstellung erfordern Betriebskonfiguration. Kein Produktions-Deployment.
+
+## Zentrale NextDeveloper-Anbindung
+
+NextDeveloper verwendet für alle Live-KI-Auswahlen den NextAI-Katalog und das Gateway
+mit kurzlebiger institutionsgebundener Dienstidentität. Direkte und Mock-Fallbacks
+sind im Produktivmodus deaktiviert. Local Qwen und Codex wurden über NextAI getestet.
+Google lehnt den installierten Gemini-CLI-Abonnementclient ab; die Verbindung bleibt
+deaktiviert. Cloud-APIs benötigen Schlüssel. Siehe [Architektur](docs/ARCHITECTURE.md).

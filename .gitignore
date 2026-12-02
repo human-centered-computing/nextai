@@ -3,3 +3,6 @@
 .env.*
 !.env.example
 backend/target/
+
+__pycache__/
+*.pyc

@@ -25,3 +25,15 @@ nextai:
     endpoint: ${NEXTAI_PROVIDER_ENDPOINT:}
     model: ${NEXTAI_MODEL:}
     api-key: ${NEXTAI_PROVIDER_API_KEY:}
+
+  registry:
+    path: ${NEXTAI_REGISTRY_PATH:.runtime/registry.json}
+  workers:
+    codex: ${NEXTAI_CODEX_WORKER:}
+    gemini: ${NEXTAI_GEMINI_WORKER:}
+
+  local:
+    endpoints: ${NEXTAI_LOCAL_ENDPOINTS:}
+
+  routes:
+    path: ${NEXTAI_ROUTES_PATH:}

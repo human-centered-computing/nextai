@@ -41,3 +41,31 @@ NextDeveloper initially owns its provider-neutral execution contract and provide
 ## 2026-12-01 local pilot
 
 ASSIST-only gateway, with no executed actions. An explicitly approved provider/model is required before any content leaves the service. This deployment has no configured model, as requested; manual work continues. Generated drafts require human selection/review and never submit owner scores or closure consent. See [implementation boundary and Docker commands](IMPLEMENTATION.md). Earlier framework planning remains historical; independent production review is pending.
+
+## Central AI management pilot — 2026-12-02
+
+Providers, Models and Connections now have a persistent backend registry and a
+NextLife management UI at `/nextai`. Supported transports are OpenAI/Gemini/Anthropic
+API, Codex CLI, Gemini CLI, Ollama/Local and a bounded Hybrid fallback.
+The other five management menus are planned. Existing content and assistance routes
+are retained. New connections are created disabled and unapproved in the UI.
+
+Read the [architecture, deployment and security notes](docs/ARCHITECTURE.md) and
+[provider-neutral gateway v1 contract](docs/gateway-v1.openapi.json). Build/test:
+`mvn -f backend/pom.xml test`; CLI bridge unit tests:
+`python3 -m unittest discover -s workers -p 'test_*.py'`.
+Management requires the NextID `nextai.manage` role in addition to the usual
+institution scope; no roles or live providers are granted automatically.
+
+The gateway is text-only and requires human review. Registry storage is single-instance;
+production audit/history, verified billing, quotas, live provider/CLI smoke tests and
+migration of all consumers remain outstanding. CLI worker isolation and token/secret
+provisioning require deployment configuration. No production deployment was performed.
+
+## NextDeveloper central routing
+
+NextDeveloper now routes every live AI selection through the NextAI catalog and
+gateway with an institution-scoped, expiring workload token. Direct and mock fallback
+are disabled in production. Local Qwen and Codex were tested through NextAI. Gemini
+CLI is disabled because Google rejects the installed subscription client; cloud API
+connections still need keys. See [architecture](docs/ARCHITECTURE.md).
