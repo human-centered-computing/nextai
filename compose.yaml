@@ -12,6 +12,12 @@ services:
       NEXTAI_PROVIDER_ENDPOINT: ${NEXTAI_PROVIDER_ENDPOINT:-}
       NEXTAI_MODEL: ${NEXTAI_MODEL:-}
       NEXTAI_PROVIDER_API_KEY: ${NEXTAI_PROVIDER_API_KEY:-}
+      NEXTAI_REGISTRY_PATH: /data/registry.json
+      NEXTAI_SECRET_OPENAI: ${NEXTAI_SECRET_OPENAI:-}
+      NEXTAI_SECRET_GEMINI: ${NEXTAI_SECRET_GEMINI:-}
+      NEXTAI_SECRET_ANTHROPIC: ${NEXTAI_SECRET_ANTHROPIC:-}
+    volumes:
+      - registry:/data
     ports: ["127.0.0.1:8205:8107"]
     networks:
       default:
@@ -22,3 +28,6 @@ networks:
   ingress:
     external: true
     name: ${HCC_INGRESS_NETWORK}
+
+volumes:
+  registry:

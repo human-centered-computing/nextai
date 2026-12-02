@@ -41,3 +41,30 @@ NextAI هو مساحة عمل تطبيق ضمن NextLife مخصصة لـخدما
 ## 2026-12-01 local pilot
 
 ASSIST-only gateway, with no executed actions. An explicitly approved provider/model is required before any content leaves the service. This deployment has no configured model, as requested; manual work continues. Generated drafts require human selection/review and never submit owner scores or closure consent. See [implementation boundary and Docker commands](IMPLEMENTATION.md). Earlier framework planning remains historical; independent production review is pending.
+
+## تجربة الإدارة المركزية للذكاء الاصطناعي — 2026-12-02
+
+أضيف سجل خلفي دائم وواجهة إدارة في NextLife على `/nextai` لأقسام Providers وModels
+وConnections. تشمل الاتصالات OpenAI/Gemini/Anthropic API وCodex CLI وGemini CLI
+وOllama/Local والتحويل الاحتياطي Hybrid المحدود. الأقسام الخمسة الأخرى مخططة.
+حُفظت المحتويات ومسارات المساعدة الحالية. تبدأ الاتصالات الجديدة معطّلة وغير معتمدة.
+تتطلب الإدارة دور NextID `nextai.manage` ونطاق المؤسسة؛ لا تُمنح أدوار أو موافقات
+مزودين فعليين تلقائيًا.
+
+[المعمارية والتشغيل والأمان](docs/ARCHITECTURE.md) ·
+[عقد gateway v1 المستقل عن المزود](docs/gateway-v1.openapi.json).
+الاختبارات: `mvn -f backend/pom.xml test`؛
+`python3 -m unittest discover -s workers -p 'test_*.py'`.
+
+تنتج البوابة مسودات نصية تتطلب مراجعة بشرية. يدعم السجل نسخة خدمة واحدة.
+يبقى سجل التدقيق الإنتاجي والتحقق من التكاليف والحصص واختبارات المزودين وCLI الفعلية
+ونقل جميع المستهلكين. يتطلب عزل CLI وتوفير الأسرار والرموز إعدادًا تشغيليًا.
+لم يُنفذ نشر إنتاجي.
+
+## توجيه NextDeveloper المركزي
+
+تُنفّذ جميع اختيارات الذكاء الاصطناعي الفعلية في NextDeveloper عبر كتالوج NextAI
+وبوابته بهوية خدمة مؤسسية قصيرة العمر. عُطّل الرجوع المباشر أو التجريبي في وضع
+الإنتاج. تم التحقق من Qwen المحلي وCodex عبر NextAI. اتصال Gemini CLI معطّل لأن
+Google يرفض عميل الاشتراك المثبت؛ وتتطلب واجهات السحابة مفاتيح. انظر
+[المعمارية](docs/ARCHITECTURE.md).

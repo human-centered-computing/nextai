@@ -41,3 +41,30 @@ NextDeveloper ilk aşamada sağlayıcıdan bağımsız yürütme sözleşmesini 
 ## 2026-12-01 local pilot
 
 ASSIST-only gateway, with no executed actions. An explicitly approved provider/model is required before any content leaves the service. This deployment has no configured model, as requested; manual work continues. Generated drafts require human selection/review and never submit owner scores or closure consent. See [implementation boundary and Docker commands](IMPLEMENTATION.md). Earlier framework planning remains historical; independent production review is pending.
+
+## Merkezi AI yönetimi pilotu — 2026-12-02
+
+Providers, Models ve Connections için kalıcı backend kayıtları ve NextLife `/nextai`
+yönetim ekranı eklendi. OpenAI/Gemini/Anthropic API, Codex CLI, Gemini CLI,
+Ollama/Local ve sınırlı Hybrid yedekleme desteklenir. Diğer beş yönetim menüsü planlandı.
+Mevcut içerikler ve yardım uçları korundu. Yeni bağlantılar ekranda devre dışı ve
+onaysız başlar. Yönetim için kurum kapsamına ek olarak NextID `nextai.manage` rolü
+gerekir; rol veya canlı sağlayıcı otomatik atanmaz.
+
+[Mimari, kurulum ve güvenlik](docs/ARCHITECTURE.md) ·
+[Sağlayıcıdan bağımsız gateway v1](docs/gateway-v1.openapi.json).
+Test: `mvn -f backend/pom.xml test`;
+`python3 -m unittest discover -s workers -p 'test_*.py'`.
+
+Gateway yalnızca metin üretir ve insan incelemesi gerektirir. Kayıt deposu tek
+servis örneği içindir. Üretim denetim geçmişi, doğrulanmış maliyet, kotalar, canlı
+sağlayıcı/CLI testleri ve tüm tüketicilerin taşınması kalan işlerdir. CLI izolasyonu,
+secret ve belirteç sağlama kurulum gerektirir. Üretime dağıtım yapılmadı.
+
+## NextDeveloper merkezi yönlendirmesi
+
+NextDeveloper artık tüm canlı AI seçimlerini kurum kapsamlı, kısa ömürlü servis
+belirteciyle NextAI kataloğu ve gateway üzerinden çalıştırır. Üretimde doğrudan veya
+mock yedek bağlantı yoktur. Yerel Qwen ve Codex NextAI üzerinden doğrulandı. Google
+kurulu abonelik istemcisini reddettiği için Gemini CLI devre dışıdır; bulut API
+bağlantıları anahtar bekler. Ayrıntılar: [mimari](docs/ARCHITECTURE.md).
