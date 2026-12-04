@@ -38,3 +38,6 @@ nextai:
 
   routes:
     path: ${NEXTAI_ROUTES_PATH:}
+  shield:
+    url: ${NEXTSHIELD_URL:}
+    token: ${NEXTSHIELD_SERVICE_TOKEN:}
