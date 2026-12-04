@@ -69,3 +69,7 @@ mit kurzlebiger institutionsgebundener Dienstidentität. Direkte und Mock-Fallba
 sind im Produktivmodus deaktiviert. Local Qwen und Codex wurden über NextAI getestet.
 Google lehnt den installierten Gemini-CLI-Abonnementclient ab; die Verbindung bleibt
 deaktiviert. Cloud-APIs benötigen Schlüssel. Siehe [Architektur](docs/ARCHITECTURE.md).
+
+## Workspace — 2026-12-05
+
+Dashboard, Agents, Usage und Settings sind implementiert: persistente Textprofile, Gateway-Messungen und Betreibergrenzen. Siehe [Workspace-Verträge](docs/WORKSPACE.md).

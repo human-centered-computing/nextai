@@ -1,7 +1,7 @@
 # Central NextAI management layer
 
 Status: executable local pilot, 2026-12-02. Initial management scope is Providers,
-Models and Connections. Dashboard, Agents, Chat, Usage and Settings are planned;
+Models and Connections. Dashboard, Agents, Chat, Usage and Settings are now implemented; see [workspace contracts](WORKSPACE.md). Earlier pilot notes below retain historical limitations;
 existing response-assistance features remain available. No provider is selected or
 approved automatically. No production deployment or live paid-provider validation
 is claimed.
@@ -251,3 +251,10 @@ was restarted; no API or frontend rebuild was required.
 
 References: https://antigravity.google/docs/cli/headless and
 https://antigravity.google/docs/permissions?tab=cli .
+
+## Workspace extension — 2026-12-05
+
+Dashboard, persistent text agent profiles, gateway usage measurements and bounded
+operator settings are implemented. NextDesign owns the active UI. See
+[WORKSPACE.md](WORKSPACE.md) for endpoints, permissions, persistence and limits.
+The legacy assist routes remain separate; usage is not verified billing.

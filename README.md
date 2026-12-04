@@ -70,6 +70,10 @@ are disabled in production. Local Qwen and Codex were tested through NextAI. Gem
 CLI is disabled because Google rejects the installed subscription client; cloud API
 connections still need keys. See [architecture](docs/ARCHITECTURE.md).
 
-## NextShield local privacy boundary (pilot, code-review only)
+## Workspace — 2026-12-05
 
-The proposed [NextShield integration](docs/NEXTSHIELD-INTEGRATION.md) adds local reversible tokenization before **every remote gateway/CLI and legacy assistance model call**, followed by local response restoration. The external-provider path fails closed on missing NextShield configuration; provider approval and all existing classifications remain in force. This branch is not evidence of a production rollout or full personal-data detection. [NextRoadMap analysis](https://github.com/human-centered-computing/nextroadmap/tree/main/NextShield).
+Dashboard, Agents, Usage and Settings are implemented with persistent text profiles, gateway measurements and operator limits. See [workspace contracts](docs/WORKSPACE.md).
+
+## NextShield local privacy boundary (pilot, code review only)
+
+The proposed [NextShield integration](docs/NEXTSHIELD-INTEGRATION.md) adds local reversible tokenization before remote gateway/CLI and legacy assistance model calls, with local restoration of responses. Missing NextShield configuration fails closed for external provider paths. The original CONFIDENTIAL(local only)/RESTRICTED(deny) policies are unchanged. This branch is not evidence of a production rollout or complete personal-data recognition. [NextRoadMap analysis](https://github.com/human-centered-computing/nextroadmap/tree/main/NextShield).
