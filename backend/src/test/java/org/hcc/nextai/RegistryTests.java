@@ -44,7 +44,7 @@ class RegistryTests {
   registry.save("connections","cloud-connection",new Registry.Connection("Cloud","cloud",Registry.Transport.API,"https://api.openai.com/v1/chat/completions","NEXTAI_SECRET_TEST",true,true,"","",""));
   registry.save("connections","mixed",new Registry.Connection("Mixed","local",Registry.Transport.HYBRID,"","",true,true,"primary","cloud-connection","cloud-model"));
   assertThrows(ResponseStatusException.class,()->gateway.generate(request("CONFIDENTIAL","mixed")));assertEquals(0,adapters.calls);
-  adapters.fail=true;var result=gateway.generate(request("INTERNAL","mixed"));assertEquals("cloud-model",result.modelId());assertEquals("cloud-connection",result.connectionId());assertTrue(result.fallbackUsed());
+  adapters.fail=true;assertThrows(ResponseStatusException.class,()->gateway.generate(request("INTERNAL","mixed")));assertEquals(1,adapters.calls); // Local primary failed; unconfigured shield blocked cloud fallback.
  }
 
  @Test void onlyOperatorAllowlistedLocalServicesCanUseOpenAiFormat()throws Exception{
