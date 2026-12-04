@@ -234,3 +234,20 @@ Google rejected the CLI with an unsupported-client error. Its record is retained
 disabled. Restore it only after a supported Google client/account or API setup passes
 a new test. Cloud API routes remain disabled pending keys and approval. No API-key-based
 cloud generation was run. See VALIDATION.md for runtime checks.
+
+## Gemini subscription client migration — 2026-12-05
+
+The Harran `gemini-cli` alias and `gemini-subscription-default` model now use the
+existing installed Antigravity CLI through the authenticated host bridge. The
+bridge prefers `agy` on PATH or `~/.gemini/bin/agy`; enterprise `gemini` remains
+a fallback only when Antigravity is absent. No API key or named model is selected.
+Antigravity usage/session status is checked; actual generation was also tested.
+Requests use disposable working directories, plan mode, disabled slash expansion,
+a bounded print timeout and session-only deny rules for file, command, URL and MCP
+operations. JSON output must report SUCCESS before its response is accepted.
+The existing trusted-host limits still apply; these settings are not OS isolation.
+The user's interactive settings and stored login are unchanged. The shared bridge
+was restarted; no API or frontend rebuild was required.
+
+References: https://antigravity.google/docs/cli/headless and
+https://antigravity.google/docs/permissions?tab=cli .

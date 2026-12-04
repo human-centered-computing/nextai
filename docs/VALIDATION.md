@@ -109,3 +109,57 @@ Docker environment using explicit local source overrides. Reviewed source lock f
 remain unchanged; commit/review the intended source revisions before a future standard
 pinned-source rebuild. Rollback images were preserved as `hcc/nextai:before-central-nextdeveloper`
 and `hcc/nextdeveloper:before-central-nextai`.
+
+## NextAI chat — 2026-12-04
+
+The shared NextDesign frontend now renders a working chat on `/nextai`, using
+`GET /api/nextai/gateway/v1/providers` and the existing server-resolved generation
+route. Provider selection is explicit and lists only enabled catalog entries.
+The UI checks `nextai.create`; backend institution, role, approval and classification
+checks remain authoritative. PUBLIC/INTERNAL are selectable; CONFIDENTIAL requires
+a LOCAL route. Provider and classification are fixed until a new conversation.
+
+Conversation history exists only in component memory and is sent on each turn to
+the selected destination. No browser storage or conversation database was added.
+Input plus history is bounded to 12,000 characters to leave room for gateway/bridge
+wrappers; excess context is rejected without truncation. Responses render as plain
+text with model/request provenance and the human-review notice. Failed requests
+preserve the input and completed history. Duplicate sends are blocked while waiting.
+English, Turkish, German and Arabic strings are included.
+
+Validation: 14 NextAI frontend tests passed (8 chat, 4 management, 2 legacy voice)
+in the pinned Node 26 / Angular 22 Docker build environment. Production bundling
+passed. A synthetic Turkish arithmetic request through the existing scoped
+NextDeveloper workload identity and NextAI `local-llm` route returned a real Qwen3
+answer in 6.2 seconds, with human review required, unverified status and no executed
+actions. This was a local-model call, with no new provider key or permission grant.
+The browser reached the NextID login page; authenticated visual interaction was
+not performed. Host node_modules points to the older NextLife dependencies, so
+host build/test attempts were superseded by the successful pinned Docker checks.
+
+The local release `local-20261204-235800` was applied through NextConfig's existing
+rollback-capable frontend release script to all eight running shared-frontend
+consumers. HTTPS `/nextai` returned 200; the served NextAI chat chunk matched the
+running NextLife UI container byte-for-byte. The gateway catalog returned 401
+without authentication. Source changes remain uncommitted; this is a local pilot
+release, not a published Git revision.
+
+## Gemini subscription via installed Antigravity — 2026-12-05
+
+The installed `~/.gemini/bin/agy` was discovered outside PATH. No Antigravity
+installation or login migration was performed. CLI version was initially 1.5.23
+and its installed updater subsequently reported 1.5.24. The shared host bridge
+now resolves this subscription client for the existing `gemini-cli` alias.
+Session-only restrictions use plan mode, disabled slash expansion and deny rules
+for file, command, URL and MCP operations. Four new client-selection/command/JSON
+contract tests plus the existing related bridge suites passed: 21 tests total.
+
+A direct bridge generation succeeded twice (19.8 and 22.9 seconds). The first
+NextAI gateway attempt returned 503; a subsequent attempt succeeded in 25.9
+seconds with `modelId=gemini-subscription-default`, human review required,
+unverified status and no executed actions. This demonstrates live connectivity,
+not a reliability benchmark or guarantee. Both model and connection are enabled
+in the running registry and the NextConfig catalog. The temporary scoped setup
+identity was removed after the management API update. Cloud API-key routes remain
+disabled. No API/frontend rebuild was needed; only the host bridge was restarted.
+Source changes remain local and uncommitted.
