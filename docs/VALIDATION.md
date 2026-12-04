@@ -163,3 +163,76 @@ in the running registry and the NextConfig catalog. The temporary scoped setup
 identity was removed after the management API update. Cloud API-key routes remain
 disabled. No API/frontend rebuild was needed; only the host bridge was restarted.
 Source changes remain local and uncommitted.
+
+## Four workspace sections — 2026-12-05
+
+Dashboard, Agents, Usage and Settings are implemented; the full contract and
+operating limits are documented in WORKSPACE.md.
+
+- Backend: 30 tests passed, zero failures/errors/skips, both host Maven and the
+  pinned Java 25 Docker production build. New coverage includes API role and
+  institution denial, profile execution through current registry approval,
+  disabled profiles, settings bounds/pause/external policy, bounded usage history,
+  restart persistence, immutable snapshots, sanitized failed-request IDs and
+  persistence failures without duplicate-generation retries.
+- Frontend: 23 NextAI tests passed (9 workspace, 4 management, 8 chat, 2 assistance)
+  under the existing Node 26 / Angular 22 test image. Production bundling passed.
+  The existing landing-page stylesheet produced a 1.28 kB warning; no NextAI
+  style budget warning or build error occurred. All 71 new workspace labels have
+  matching English, Turkish, German and Arabic key coverage.
+- Live authenticated browser: all four Turkish sections opened with real API
+  data and no observed section-load error. Dashboard screenshot was inspected.
+  Empty agent/usage states and the enabled settings form were verified. No live
+  operator setting, agent profile, provider approval or role was changed for QA.
+- Existing NextDeveloper workload identity successfully read all four new APIs.
+  Public dashboard access without authentication returned 401.
+- API and NextLife UI are healthy. The served NextAI JavaScript chunk's SHA-256
+  matches the running NextLife UI container byte-for-byte.
+
+Deployment is a local pilot: backend `hcc/nextai:workspace-20261205` and frontend
+revision `local-nextai-workspace-20261205`. Automatic review rejected the broad
+all-consumer frontend release due to scope/service impact. The approved narrower
+release updated only `hcc-nextlife-ui-1`, which serves `/nextai`; the other seven
+frontend consumers and global frontend release lock were left unchanged. NextLife's
+private environment now selects this local image; its previous environment and
+exact UI image were retained for rollback. Backend rollback image:
+`hcc/nextai:before-workspace-20261205`; UI rollback image:
+`hcc/nextlife-ui:before-nextai-workspace-20261205`.
+
+No paid provider tests, new credentials, grants, Git commits, pushes or published
+source releases were performed. Existing unrelated NextDesign landing changes
+were preserved. The current local source must be reviewed/published before a
+standard pinned-source rebuild, which can otherwise restore an older backend.
+
+## Response assistance centralized, local-only — 2026-12-05
+
+The retained response widget now lists enabled LOCAL consumer routes and invokes
+the central gateway. It no longer reads the legacy providerConfigured flag or
+calls /voice/suggest. Requests force CONFIDENTIAL classification so server policy
+blocks external destinations even if a selected route is subsequently rebound.
+Selection and draft generation are explicit; no model is chosen automatically.
+The shared widget is also used by NextVoiceCenter in the primary NextLife portal.
+Legacy backend endpoints remain available for other consumers.
+
+The UI section is now named “Metne yanıt hazırla” in Turkish, with corresponding
+English/German/Arabic labels. The outdated future-configuration message was
+removed. Drafts retain model/connection/request provenance and require explicit
+human selection before emitting into the caller's response field. Source changes
+clear suggestions and accepted output in the NextAI page; stale in-flight results,
+malformed action contracts, missing create permissions and duplicate sends are
+covered by tests. Inputs are preserved on generation errors.
+
+Validation: 32 NextAI frontend tests passed (9 response widget, 2 gateway service,
+8 chat, 4 management, 9 workspace). Production build passed on pinned Node 26 /
+Angular 22; only the existing landing stylesheet budget warning remains. All 10
+new response labels have matching four-language key coverage. Authenticated live
+browser verification confirmed the renamed section, local Qwen/default-local
+options and removal of the stale message. No live draft generation, feedback
+transmission or paid-provider test was performed.
+
+Automatic review rejected the initial external-provider UI option for potential
+feedback disclosure and cost. The accepted implementation is strictly local-only.
+Deployment updated only the existing NextLife UI to
+local-nextai-response-20261205, using the shared release mutex and preserving its
+previous environment and exact UI image for rollback. No backend/gateway or other
+frontend consumer was restarted. Changes remain local and uncommitted.

@@ -68,3 +68,7 @@ belirteciyle NextAI kataloğu ve gateway üzerinden çalıştırır. Üretimde d
 mock yedek bağlantı yoktur. Yerel Qwen ve Codex NextAI üzerinden doğrulandı. Google
 kurulu abonelik istemcisini reddettiği için Gemini CLI devre dışıdır; bulut API
 bağlantıları anahtar bekler. Ayrıntılar: [mimari](docs/ARCHITECTURE.md).
+
+## Workspace — 2026-12-05
+
+Dashboard, Agents, Usage ve Settings tamamlandı: kalıcı metin ajanları, gerçek gateway ölçümleri ve yönetici sınırları eklendi. Ayrıntılar: [çalışma alanı sözleşmeleri](docs/WORKSPACE.md).

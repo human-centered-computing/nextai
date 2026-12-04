@@ -14,9 +14,27 @@ class GatewayService {
  record Result(String requestId,String module,String modelId,String connectionId,String text,boolean fallbackUsed,
                boolean requiresHumanReview,boolean verified,List<String> executedActions) {}
  private final java.util.concurrent.Semaphore slots=new java.util.concurrent.Semaphore(4);
- private final Registry registry;private final ModelAdapters adapters;
- GatewayService(Registry registry,ModelAdapters adapters){this.registry=registry;this.adapters=adapters;}
- Result generate(Request r){if(!slots.tryAcquire())throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,"gateway_busy");try{return generate(registry.snapshot(),r);}finally{slots.release();}}
+ private final Registry registry;private final ModelAdapters adapters;private final WorkspaceStore workspace;
+ GatewayService(Registry registry,ModelAdapters adapters){this(registry,adapters,null);}
+ @org.springframework.beans.factory.annotation.Autowired
+ GatewayService(Registry registry,ModelAdapters adapters,WorkspaceStore workspace){this.registry=registry;this.adapters=adapters;this.workspace=workspace;}
+ Result generate(Request r){
+  long start=System.nanoTime();String requestId=UUID.randomUUID().toString();Result result=null;String code="failed";boolean acquired=false;
+  try{
+   var settings=workspace==null?WorkspaceStore.Settings.defaults():workspace.snapshot().settings();
+   if(!settings.generationEnabled())throw ModelAdapters.unavailable();
+   if(r.text().length()>settings.maxInputCharacters()||r.maxOutputTokens()>settings.maxOutputTokens())throw Registry.bad("configured_limit_exceeded");
+   if(!(acquired=slots.tryAcquire()))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,"gateway_busy");
+   result=generate(registry.snapshot(),r);code="ok";return result;
+  }catch(org.springframework.web.server.ResponseStatusException e){code="http_"+e.getStatusCode().value();throw e;}
+  finally{
+   if(acquired)slots.release();
+   if(workspace!=null)workspace.record(new WorkspaceStore.Event(result==null?requestId:result.requestId(),java.time.Instant.now().toString(),r.module(),
+     metricId(result==null?r.modelId():result.modelId()),metricId(result==null?r.connectionId():result.connectionId()),result!=null,result!=null&&result.fallbackUsed(),
+     (System.nanoTime()-start)/1000000,r.text().length(),result==null?0:result.text().length(),code));
+  }
+ }
+ private static String metricId(String id){return id!=null&&id.matches("[a-z0-9][a-z0-9-]{0,63}")?id:"invalid";}
  private Result generate(Registry.State s,Request r){
   if("RESTRICTED".equals(r.dataClassification()))throw Registry.bad("restricted_data_denied");
   var c=s.connections().get(r.connectionId());if(c==null)throw Registry.bad("connection_missing");
@@ -33,6 +51,7 @@ class GatewayService {
   if(m==null||c==null||!m.providerId().equals(c.providerId()))throw Registry.bad("model_connection_mismatch");
   var p=s.providers().get(m.providerId());
   if(p==null||!p.enabled()||!m.enabled()||!c.enabled()||!c.approved())throw ModelAdapters.unavailable();
+  if(leaf&&workspace!=null&&!workspace.snapshot().settings().externalEnabled()&&c.type()!=Registry.Transport.LOCAL)throw Registry.bad("external_generation_disabled");
   if(leaf&&"CONFIDENTIAL".equals(classification)&&c.type()!=Registry.Transport.LOCAL)throw Registry.bad("local_connection_required");
  }
  private Result run(Registry.State s,Request r,String mid,String cid,boolean fallback){

@@ -69,3 +69,7 @@ gateway with an institution-scoped, expiring workload token. Direct and mock fal
 are disabled in production. Local Qwen and Codex were tested through NextAI. Gemini
 CLI is disabled because Google rejects the installed subscription client; cloud API
 connections still need keys. See [architecture](docs/ARCHITECTURE.md).
+
+## Workspace — 2026-12-05
+
+Dashboard, Agents, Usage and Settings are implemented with persistent text profiles, gateway measurements and operator limits. See [workspace contracts](docs/WORKSPACE.md).

@@ -68,3 +68,7 @@ ASSIST-only gateway, with no executed actions. An explicitly approved provider/m
 الإنتاج. تم التحقق من Qwen المحلي وCodex عبر NextAI. اتصال Gemini CLI معطّل لأن
 Google يرفض عميل الاشتراك المثبت؛ وتتطلب واجهات السحابة مفاتيح. انظر
 [المعمارية](docs/ARCHITECTURE.md).
+
+## Workspace — 2026-12-05
+
+تم تنفيذ Dashboard وAgents وUsage وSettings مع ملفات نصية دائمة وقياسات البوابة وحدود المشغل. راجع [عقود مساحة العمل](docs/WORKSPACE.md).

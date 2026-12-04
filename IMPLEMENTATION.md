@@ -18,3 +18,9 @@ The single-provider pilot described above remains as a compatibility path. The n
 registry, gateway and management UI are described in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 The gateway adds classification enforcement and independent provider/model/connection IDs.
 No provider credentials, live models or production deployment have been configured.
+
+## Workspace sections — 2026-12-05
+
+Dashboard, persistent text agent profiles, gateway usage and operator settings are
+implemented and deployed to the existing NextAI API and NextLife UI only. See
+[workspace contract](docs/WORKSPACE.md) and [validation](docs/VALIDATION.md).
