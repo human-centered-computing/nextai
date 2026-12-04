@@ -69,3 +69,7 @@ gateway with an institution-scoped, expiring workload token. Direct and mock fal
 are disabled in production. Local Qwen and Codex were tested through NextAI. Gemini
 CLI is disabled because Google rejects the installed subscription client; cloud API
 connections still need keys. See [architecture](docs/ARCHITECTURE.md).
+
+## NextShield local privacy boundary (pilot, code-review only)
+
+The proposed [NextShield integration](docs/NEXTSHIELD-INTEGRATION.md) adds local reversible tokenization before **every remote gateway/CLI and legacy assistance model call**, followed by local response restoration. The external-provider path fails closed on missing NextShield configuration; provider approval and all existing classifications remain in force. This branch is not evidence of a production rollout or full personal-data detection. [NextRoadMap analysis](https://github.com/human-centered-computing/nextroadmap/tree/main/NextShield).
