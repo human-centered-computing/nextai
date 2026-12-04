@@ -1,6 +1,6 @@
 package org.hcc.nextai;
 
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.databind.*;
 import java.net.*;
 import java.net.http.*;
 import java.time.Duration;
