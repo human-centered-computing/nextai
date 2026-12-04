@@ -3,6 +3,7 @@ server:
   max-http-request-header-size: 64KB
 spring:
   jackson:
+    use-jackson2-defaults: true
     deserialization:
       fail-on-unknown-properties: true
   security:
