@@ -1,7 +1,7 @@
 # NextShield ↔ NextAI protected outbound pilot
 
-Status: **code review / integration test required; not deployed**.
-Source: [NextShield prototype](https://github.com/human-centered-computing/nextlife-framework/tree/feature/nextshield-pilot/NextShield).
+Status: **local pilot integration; not production-approved**.
+Source: [NextShield prototype](https://github.com/human-centered-computing/nextshield).
 Architecture and security gates: [NextRoadMap NextShield](https://github.com/human-centered-computing/nextroadmap/tree/main/NextShield).
 
 ## Runtime flow

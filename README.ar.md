@@ -72,3 +72,7 @@ Google يرفض عميل الاشتراك المثبت؛ وتتطلب واجها
 ## Workspace — 2026-12-05
 
 تم تنفيذ Dashboard وAgents وUsage وSettings مع ملفات نصية دائمة وقياسات البوابة وحدود المشغل. راجع [عقود مساحة العمل](docs/WORKSPACE.md).
+
+## تكامل NextLife — نموذج محلي
+
+تتوفر الوحدة في واجهة NextLife المشتركة بأربع لغات عبر `/nextshield`. تتطلب طلبات المتصفح رمز NextID موقّعًا بخوارزمية RS256 للجمهور `nextshield-api` مع `institution_id` المحدد وصلاحية `nextshield.view`. اضبط `NEXTSHIELD_ISSUER` و`NEXTSHIELD_JWKS_URL` و`NEXTSHIELD_INSTITUTION_ID`. يبقى سر الخدمة لاستدعاءات NextAI الموثوقة فقط ولا يُرسل للمتصفح. ترتبط الجلسة بصاحبها المعتمد؛ لا يمكن لمستخدم آخر أو خدمة أخرى استعادة بياناتها حتى مع مفاتيح الجلسة. [NextConfig](https://github.com/human-centered-computing/nextconfig/tree/main/harran.edu.tr/NextShield). الكشف النصي غير مكتمل ولا يعني ذلك الموافقة على الإنتاج.

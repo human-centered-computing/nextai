@@ -73,3 +73,7 @@ deaktiviert. Cloud-APIs benötigen Schlüssel. Siehe [Architektur](docs/ARCHITEC
 ## Workspace — 2026-12-05
 
 Dashboard, Agents, Usage und Settings sind implementiert: persistente Textprofile, Gateway-Messungen und Betreibergrenzen. Siehe [Workspace-Verträge](docs/WORKSPACE.md).
+
+## NextLife-Integration — lokaler Pilot
+
+Das Modul ist unter `/nextshield` in der gemeinsamen NextLife-Oberfläche in vier Sprachen verfügbar. Browseranfragen benötigen ein RS256-NextID-Zugriffstoken mit Zielgruppe `nextshield-api`, konfigurierter `institution_id` und Rolle `nextshield.view`. Konfigurieren Sie `NEXTSHIELD_ISSUER`, `NEXTSHIELD_JWKS_URL` und `NEXTSHIELD_INSTITUTION_ID`. Das gemeinsame Dienstgeheimnis bleibt ausschließlich bei vertrauenswürdigen NextAI-Aufrufen. Sitzungen sind an ihren authentifizierten Eigentümer gebunden; andere Benutzer oder Dienste können sie auch mit den Sitzungsschlüsseln nicht wiederherstellen. Kein Dienstgeheimnis gelangt in den Browser. [NextConfig](https://github.com/human-centered-computing/nextconfig/tree/main/harran.edu.tr/NextShield). Die Texterkennung bleibt unvollständig; keine Produktionsfreigabe.
