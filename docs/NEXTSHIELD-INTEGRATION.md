@@ -1,15 +1,15 @@
 # NextShield ↔ NextAI protected outbound pilot
 
 Status: **code review / integration test required; not deployed**.
-Source: [NextShield prototype](https://github.com/human-centered-computing/nextlife-framework/tree/feature/nextshield-pilot/NextShield).
+Source: [NextShield prototype](https://github.com/human-centered-computing/nextshield).
 Architecture and security gates: [NextRoadMap NextShield](https://github.com/human-centered-computing/nextroadmap/tree/main/NextShield).
 
 ## Runtime flow
 1. NextID and NextAI existing role/institution checks authorize the user or workload.
 2. The existing NextAI classification policy is checked **before** tokenization: RESTRICTED denied, CONFIDENTIAL local-only; PUBLIC and INTERNAL may use an approved remote model.
-3. For external/CLI transports, NextAI submits its entire constructed prompt (including task purpose and module metadata) over the *institution-private network* to NextShield.
+3. For external/CLI transports, NextAI submits its entire constructed prompt (including task purpose and module metadata) over the *institution-private network* to NextShield via `POST /api/v1/encode`.
 4. NextShield holds an expiring in-memory `session_id` + `restore_key` mapping and returns only a masked prompt.
-5. NextAI calls an approved remote model with **only the masked prompt**; after reply, the local NextShield `/restore` endpoint reconstructs the output. Remote API calls never receive session credentials.
+5. NextAI calls an approved remote model with **only the masked prompt**; after reply, the local NextShield `/api/v1/decode` endpoint reconstructs the output. Remote API calls never receive session credentials.
 6. The mapping is deleted best-effort after each call; 15-minute expiry is a secondary protection.
 7. Missing configuration, failed NextShield, unresolved placeholders or failed restoration trigger a 503. External model calls do not fall back to direct unmasked requests.
 
