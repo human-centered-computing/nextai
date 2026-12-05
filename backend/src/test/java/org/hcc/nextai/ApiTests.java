@@ -40,6 +40,12 @@ class ApiTests {
  properties.add("nextai.shield.token",()->"synthetic-service-secret-for-nextshield-tests-123456789");
  properties.add("nextai.provider.approved",()->"true");properties.add("nextai.provider.model",()->"synthetic-model");properties.add("nextai.provider.endpoint",()->"http://127.0.0.1:"+server.getAddress().getPort()+"/chat");}
  @AfterAll static void stop(){server.stop(0);}@BeforeEach void reset(){calls.set(0);code.set(200);}
+ @Test void agentRequestsMayTightenButNeverLowerClassification(){
+  assertEquals("CONFIDENTIAL",WorkspaceApi.stricter("PUBLIC","CONFIDENTIAL"));
+  assertEquals("CONFIDENTIAL",WorkspaceApi.stricter("CONFIDENTIAL","PUBLIC"));
+  assertEquals("RESTRICTED",WorkspaceApi.stricter("RESTRICTED","CONFIDENTIAL"));
+  assertEquals("PUBLIC",WorkspaceApi.stricter("PUBLIC",null));
+ }
  @Autowired Access access;
  @Test void everyDraftRequiresHumanReviewAndExecutesNoActions()throws Exception{mvc.perform(post("/api/nextai/voice/suggest").header("Authorization","Bearer "+token("nextlife-web",INSTITUTION,"nextai.create")).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic untrusted case text.\",\"language\":\"en\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.requiresHumanReview").value(true)).andExpect(jsonPath("$.verified").value(false)).andExpect(jsonPath("$.executedActions.length()").value(0));assertEquals(1,calls.get());}
  @Test void missingScopeOrPermissionAndProviderFailureAreNotBypassed()throws Exception{for(String denied:List.of(token("nextlife-web",INSTITUTION),token("nextlife-web",UUID.randomUUID().toString(),"nextai.create")))mvc.perform(post("/api/nextai/voice/suggest").header("Authorization","Bearer "+denied).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic private case.\",\"language\":\"en\"}")).andExpect(status().isForbidden());assertEquals(0,calls.get());code.set(503);mvc.perform(post("/api/nextai/voice/suggest").header("Authorization","Bearer "+token("nextlife-web",INSTITUTION,"nextai.create")).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic private case.\",\"language\":\"en\"}")).andExpect(status().isServiceUnavailable());}
@@ -84,6 +90,12 @@ class ApiTests {
   mvc.perform(put("/api/nextai/agents/analyst").header("Authorization","Bearer "+manager).contentType(MediaType.APPLICATION_JSON).content(agent)).andExpect(status().isOk());
   mvc.perform(post("/api/nextai/agents/analyst/generate").header("Authorization","Bearer "+manager).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic input\"}")).andExpect(status().isForbidden());
   mvc.perform(post("/api/nextai/agents/analyst/generate").header("Authorization","Bearer "+creator).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic input\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.requiresHumanReview").value(true)).andExpect(jsonPath("$.modelId").value("agent-model")).andExpect(jsonPath("$.executedActions.length()").value(0));assertEquals(1,calls.get());
+  registry.save("providers","agent-cloud",new Registry.Provider("Cloud",Registry.ProviderType.OPENAI,true));
+  registry.save("models","agent-model",new Registry.Model("Cloud","agent-cloud","synthetic",true));
+  registry.save("connections","agent-local",new Registry.Connection("Cloud","agent-cloud",Registry.Transport.API,"https://api.openai.com/v1/chat/completions","",true,true,"","",""));
+  mvc.perform(post("/api/nextai/agents/analyst/generate").header("Authorization","Bearer "+creator).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic confidential input\",\"dataClassification\":\"CONFIDENTIAL\"}")).andExpect(status().isBadRequest());assertEquals(1,calls.get());
+  mvc.perform(post("/api/nextai/agents/analyst/generate").header("Authorization","Bearer "+creator).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic restricted input\",\"dataClassification\":\"RESTRICTED\"}")).andExpect(status().isBadRequest());assertEquals(1,calls.get());
+  registry.save("models","agent-model",new Registry.Model("Local","agent-provider","synthetic",true));
   registry.save("connections","agent-local",new Registry.Connection(connection.name(),connection.providerId(),connection.type(),connection.endpoint(),"",true,false,"","",""));
   mvc.perform(post("/api/nextai/agents/analyst/generate").header("Authorization","Bearer "+creator).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic input\"}")).andExpect(status().isServiceUnavailable());assertEquals(1,calls.get());
   mvc.perform(put("/api/nextai/agents/analyst").header("Authorization","Bearer "+manager).contentType(MediaType.APPLICATION_JSON).content(agent.replace("\"enabled\":true","\"enabled\":false"))).andExpect(status().isOk());

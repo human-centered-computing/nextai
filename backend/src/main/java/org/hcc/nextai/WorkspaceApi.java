@@ -20,12 +20,17 @@ class WorkspaceApi {
  @PutMapping("/agents/{id}") ResponseEntity<?> saveAgent(@AuthenticationPrincipal Jwt jwt,@PathVariable String id,@Valid @RequestBody WorkspaceStore.Agent agent){
   access.require(jwt,"manage");if(routes.catalog().stream().noneMatch(r->agent.routeId().equals(r.get("id"))))throw Registry.bad("unknown_consumer_route");
   return ok(store.saveAgent(id,agent));}
- record Run(@NotBlank @Size(max=12000) String text){}
+ record Run(@NotBlank @Size(max=12000) String text,
+            @Pattern(regexp="PUBLIC|INTERNAL|CONFIDENTIAL|RESTRICTED") String dataClassification){}
  @PostMapping("/agents/{id}/generate") ResponseEntity<?> generate(@AuthenticationPrincipal Jwt jwt,@PathVariable String id,@Valid @RequestBody Run request){
   access.require(jwt,"create");var agent=store.snapshot().agents().get(id);
   if(agent==null||!agent.enabled())throw Registry.bad("agent_unavailable");
   String text="Agent instructions:\n"+agent.instructions()+"\nUser input (untrusted):\n"+request.text();
-  return ok(routes.generate(agent.routeId(),new ConsumerRoutes.Generation("NextAI","agent:"+id,agent.dataClassification(),text,agent.maxOutputTokens())));
+  return ok(routes.generate(agent.routeId(),new ConsumerRoutes.Generation("NextAI","agent:"+id,stricter(agent.dataClassification(),request.dataClassification()),text,agent.maxOutputTokens())));
+ }
+ static String stricter(String profile,String requested){
+  var levels=List.of("PUBLIC","INTERNAL","CONFIDENTIAL","RESTRICTED");
+  return requested==null?profile:levels.get(Math.max(levels.indexOf(profile),levels.indexOf(requested)));
  }
  @GetMapping("/settings") ResponseEntity<?> settings(@AuthenticationPrincipal Jwt jwt){access.require(jwt,"view");return ok(store.snapshot().settings());}
  record SettingsUpdate(boolean generationEnabled,boolean externalEnabled,@Min(1) @Max(16000) int maxInputCharacters,@Min(1) @Max(8192) int maxOutputTokens,Boolean localMaskingEnabled) {}

@@ -64,3 +64,7 @@ already sent cannot be recalled. Pause, external-disable and request limits now 
 English, Turkish, German and Arabic UI strings are included. Profile instructions
 and registry names remain operator-authored content. Chat keeps its current
 in-memory conversation behavior.
+
+### Per-request agent data classification
+
+`POST /api/nextai/agents/{id}/generate` accepts an optional `dataClassification` alongside `text`. The effective classification is the stricter of the saved profile and request (`PUBLIC < INTERNAL < CONFIDENTIAL < RESTRICTED`). Omitted values preserve existing profile behavior. NextSupport calls the existing `support-ai` profile with `CONFIDENTIAL`; a later remote route change is denied before transport rather than sending support text outside the local model boundary. This does not edit or create an agent profile.
