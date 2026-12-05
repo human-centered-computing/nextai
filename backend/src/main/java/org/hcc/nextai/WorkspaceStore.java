@@ -15,7 +15,9 @@ import org.springframework.http.HttpStatus;
 @Service
 class WorkspaceStore {
  record Settings(boolean generationEnabled, boolean externalEnabled,
-                 @Min(1) @Max(16000) int maxInputCharacters, @Min(1) @Max(8192) int maxOutputTokens) {
+                 @Min(1) @Max(16000) int maxInputCharacters, @Min(1) @Max(8192) int maxOutputTokens, Boolean localMaskingEnabled) {
+  Settings {localMaskingEnabled=Boolean.TRUE.equals(localMaskingEnabled);}
+  Settings(boolean generationEnabled,boolean externalEnabled,int maxInputCharacters,int maxOutputTokens){this(generationEnabled,externalEnabled,maxInputCharacters,maxOutputTokens,false);}
   static Settings defaults(){return new Settings(true,true,16000,8192);}
  }
  record Agent(@NotBlank @Size(max=100) String name, @NotBlank @Size(max=2000) String instructions,

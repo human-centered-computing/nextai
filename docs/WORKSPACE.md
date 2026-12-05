@@ -25,7 +25,7 @@ execution requires `nextai.create`. No role or destination approval is granted.
   approval, classification and gateway settings. Returns the existing gateway result.
 - `GET /api/nextai/usage`: usage, persisted, billingVerified=false, scope=gateway.
 - `GET /api/nextai/settings` and `PUT /api/nextai/settings`: generationEnabled,
-  externalEnabled, maxInputCharacters (1–16,000), maxOutputTokens (1–8,192).
+  externalEnabled, localMaskingEnabled (default false for existing settings), maxInputCharacters (1–16,000), maxOutputTokens (1–8,192).
 
 Agent IDs use the registry ID format. Profiles can reference a configured but
 unavailable route; actual execution fails closed. Retirement uses enabled=false.
@@ -59,8 +59,7 @@ reconciliation are not inferred from character counts.
 
 Pause and request-size settings apply to new gateway calls. External-destination
 policy is checked before each leaf execution, including hybrid fallback. Requests
-already sent cannot be recalled. These controls do not govern legacy assistance
-endpoints; those retain their separate existing deployment configuration.
+already sent cannot be recalled. Pause, external-disable and request limits now also govern legacy assistance endpoints. External masking is always mandatory; localMaskingEnabled additionally requires masking on LOCAL generation.
 
 English, Turkish, German and Arabic UI strings are included. Profile instructions
 and registry names remain operator-authored content. Chat keeps its current

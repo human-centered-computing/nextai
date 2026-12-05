@@ -76,3 +76,7 @@ Dashboard, Agents, Usage ve Settings tamamlandı: kalıcı metin ajanları, ger�
 ## NextLife entegrasyonu — yerel pilot
 
 Modül, NextLife ortak kabuğunda ve dört dilli arayüzünde `/nextshield` yolundadır. Tarayıcı istekleri `nextshield-api` hedefli RS256 NextID erişim belirteci, yapılandırılan `institution_id` ve tam `nextshield.view` rolünü gerektirir. `NEXTSHIELD_ISSUER`, `NEXTSHIELD_JWKS_URL`, `NEXTSHIELD_INSTITUTION_ID` ayarlanır. Ortak servis anahtarı yalnızca güvenilir NextAI çağrılarında kullanılır; tarayıcıya gönderilmez. Maskeleme, geri yükleme ve silme oturum sahibine bağlıdır. Başka kullanıcı veya servis, oturum anahtarlarını bilse de kullanıcının verilerini geri yükleyemez. [NextConfig dağıtımı](https://github.com/human-centered-computing/nextconfig/tree/main/harran.edu.tr/NextShield). Metin tespiti eksik olabilir; üretim onayı değildir.
+
+## API doküman portalı ve gizlilik politikası
+
+Modül API ve rehber sürümleri `/nextdeveloper/<modül-kimliği>` altında, örneğin `/nextdeveloper/nextai` adresindedir; `/nextdeveloper/docs` kurum modüllerini listeler. NextRoadmap her modülün dokümanına bağlanır. Portal commit sürümünü, kaynak dil yedeğini, yerel indirmeyi ve yayımlanmamış API bilgisini açıkça gösterir. Örnekleri çalıştırmaz, API yetkisi vermez. NextAI kurum dışı maskelemesi zorunludur; kurum içi maskeleme yönetim ayarıdır. Durdurma, dış erişim ve sınırlar eski yardım uçlarında da uygulanır. [API kullanımı](https://github.com/human-centered-computing/nextai/blob/main/docs/API-USAGE.tr.md).

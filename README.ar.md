@@ -76,3 +76,7 @@ Google يرفض عميل الاشتراك المثبت؛ وتتطلب واجها
 ## تكامل NextLife — نموذج محلي
 
 تتوفر الوحدة في واجهة NextLife المشتركة بأربع لغات عبر `/nextshield`. تتطلب طلبات المتصفح رمز NextID موقّعًا بخوارزمية RS256 للجمهور `nextshield-api` مع `institution_id` المحدد وصلاحية `nextshield.view`. اضبط `NEXTSHIELD_ISSUER` و`NEXTSHIELD_JWKS_URL` و`NEXTSHIELD_INSTITUTION_ID`. يبقى سر الخدمة لاستدعاءات NextAI الموثوقة فقط ولا يُرسل للمتصفح. ترتبط الجلسة بصاحبها المعتمد؛ لا يمكن لمستخدم آخر أو خدمة أخرى استعادة بياناتها حتى مع مفاتيح الجلسة. [NextConfig](https://github.com/human-centered-computing/nextconfig/tree/main/harran.edu.tr/NextShield). الكشف النصي غير مكتمل ولا يعني ذلك الموافقة على الإنتاج.
+
+## بوابة وثائق API وسياسة الخصوصية
+
+تتوفر عقود API والأدلة ذات الإصدارات عبر `/nextdeveloper/<module-id>` مثل `/nextdeveloper/nextai`، وتعرض `/nextdeveloper/docs` وحدات المؤسسة. يربط NextRoadmap كل وحدة بوثائقها. تُعرض مراجعة المصدر واللغة الأصلية والتنزيل المحلي وغياب عقد API بوضوح. لا تُنفذ الأمثلة ولا تُمنح صلاحيات API. إخفاء NextAI الخارجي إلزامي، والإخفاء الداخلي إعداد إداري. تسري قيود الإيقاف والوصول الخارجي والحجم أيضًا على المساعدة القديمة. [دليل API بالإنجليزية](https://github.com/human-centered-computing/nextai/blob/main/docs/API-USAGE.md).

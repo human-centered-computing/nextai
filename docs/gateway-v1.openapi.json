@@ -2,7 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "NextAI Provider-neutral Gateway",
-    "version": "1.0.0"
+    "version": "1.1.0",
+    "description": "Implemented text pilot. External masking is mandatory; local masking is institution-managed. Not production approval."
   },
   "servers": [
     {
@@ -134,6 +135,79 @@
           },
           "403": {
             "description": "Institution scope or role missing"
+          }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "operationId": "getWorkspaceSettings",
+        "summary": "Read settings (nextai.view)",
+        "responses": {
+          "200": {
+            "description": "Settings; no external masking bypass",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid identity"
+          },
+          "403": {
+            "description": "Operation or institution scope denied"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putWorkspaceSettings",
+        "summary": "Update institution settings (nextai.manage)",
+        "responses": {
+          "200": {
+            "description": "Settings; no external masking bypass",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid identity"
+          },
+          "403": {
+            "description": "Operation or institution scope denied"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceSettings"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/policy": {
+      "get": {
+        "operationId": "readPrivacyPolicy",
+        "summary": "Read assistance readiness and mandatory privacy metadata (nextai.view)",
+        "responses": {
+          "200": {
+            "description": "mode, providerConfigured, requiresHumanReview, automaticActionsEnabled and privacy.privacy fields declare externalMasking=MANDATORY, onShieldFailure=BLOCK, confidential=LOCAL_ONLY and restricted=DENY."
+          },
+          "401": {
+            "description": "Invalid identity"
+          },
+          "403": {
+            "description": "Operation or institution scope denied"
           }
         }
       }
@@ -322,6 +396,39 @@
           },
           "local": {
             "type": "boolean"
+          }
+        }
+      },
+      "WorkspaceSettings": {
+        "type": "object",
+        "required": [
+          "generationEnabled",
+          "externalEnabled",
+          "maxInputCharacters",
+          "maxOutputTokens"
+        ],
+        "properties": {
+          "generationEnabled": {
+            "type": "boolean"
+          },
+          "externalEnabled": {
+            "type": "boolean",
+            "description": "Permit approved external destinations; masking remains mandatory."
+          },
+          "localMaskingEnabled": {
+            "type": "boolean",
+            "default": false,
+            "description": "Require masking for LOCAL generation too; nextai.manage required to change."
+          },
+          "maxInputCharacters": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16000
+          },
+          "maxOutputTokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
           }
         }
       }
