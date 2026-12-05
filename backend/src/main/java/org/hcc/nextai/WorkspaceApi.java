@@ -28,7 +28,8 @@ class WorkspaceApi {
   return ok(routes.generate(agent.routeId(),new ConsumerRoutes.Generation("NextAI","agent:"+id,agent.dataClassification(),text,agent.maxOutputTokens())));
  }
  @GetMapping("/settings") ResponseEntity<?> settings(@AuthenticationPrincipal Jwt jwt){access.require(jwt,"view");return ok(store.snapshot().settings());}
- @PutMapping("/settings") ResponseEntity<?> saveSettings(@AuthenticationPrincipal Jwt jwt,@Valid @RequestBody WorkspaceStore.Settings settings){access.require(jwt,"manage");return ok(store.saveSettings(settings));}
+ record SettingsUpdate(boolean generationEnabled,boolean externalEnabled,@Min(1) @Max(16000) int maxInputCharacters,@Min(1) @Max(8192) int maxOutputTokens,Boolean localMaskingEnabled) {}
+ @PutMapping("/settings") ResponseEntity<?> saveSettings(@AuthenticationPrincipal Jwt jwt,@Valid @RequestBody SettingsUpdate settings){access.require(jwt,"manage");return ok(store.saveSettings(new WorkspaceStore.Settings(settings.generationEnabled(),settings.externalEnabled(),settings.maxInputCharacters(),settings.maxOutputTokens(),settings.localMaskingEnabled()==null?store.snapshot().settings().localMaskingEnabled():settings.localMaskingEnabled())));}
  @GetMapping("/usage") ResponseEntity<?> usage(@AuthenticationPrincipal Jwt jwt){access.require(jwt,"view");return ok(Map.of("usage",store.snapshot().usage(),"persisted",store.persisted(),"billingVerified",false,"scope","gateway"));}
  private static ResponseEntity<?> ok(Object body){return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);}
 }

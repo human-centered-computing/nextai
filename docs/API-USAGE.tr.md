@@ -20,7 +20,7 @@ Başlık `Authorization: Bearer <kısa ömürlü NextID belirteci>` biçimindedi
 
 Dış API ve abonelik CLI yollarında maskeleme zorunlu ve otomatiktir; kullanıcı kapatamaz. Amaç/talimat dahil hazırlanmış istemin tamamı NextShield'den geçer. Sözlük ve geri çözme anahtarı kurumda kalır; gelen yanıt içeride çözülür. Hata halinde ham dış istek yapılmaz.
 
-Kurum içi modellerde `localMaskingEnabled`, yalnızca `nextai.manage` yetkisiyle değişir. False mevcut yerel davranışı korur; true yerel işlemi de NextShield'e bağlar. Eski ayarlarda alan yoksa false yüklenir. CONFIDENTIAL yalnızca yerel, RESTRICTED yasak kalır; maskeleme veri sınıfını düşürmez. `generationEnabled=false` yeni üretimi; `externalEnabled=false` dış uçları, Hybrid dalları ve eski yardım uçlarını durdurur. Maskeleme kapatma seçeneği oluşturmaz.
+Kurum içi modellerde `localMaskingEnabled`, yalnızca `nextai.manage` yetkisiyle değişir. False mevcut yerel davranışı korur; true yerel işlemi de NextShield'e bağlar. Eski kayıt dosyasında alan yoksa false yüklenir. Eski istemci PUT isteğinde alanı göndermezse mevcut değer korunur; yalnızca yönetici tarafından açıkça gönderilen true/false değiştirir. CONFIDENTIAL yalnızca yerel, RESTRICTED yasak kalır; maskeleme veri sınıfını düşürmez. `generationEnabled=false` yeni üretimi; `externalEnabled=false` dış uçları, Hybrid dalları ve eski yardım uçlarını durdurur. Maskeleme kapatma seçeneği oluşturmaz.
 
 ## Ayarlar ve diğer uçlar
 

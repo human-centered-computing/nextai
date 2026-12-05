@@ -23,4 +23,11 @@ class PrivacyPolicyTests {
  @Test void legacyAssistRespectsPauseExternalAndSizeSettings(){var access=new Access("a5bbb209-9809-5982-b8a2-293ab3fd986b");var api=new AssistApi(access,json,true,"https://api.openai.com/v1/chat/completions","synthetic","",new Shield(),store);var jwt=org.springframework.security.oauth2.jwt.Jwt.withTokenValue("synthetic").header("alg","none").claim("sub","test").claim("institution_id","a5bbb209-9809-5982-b8a2-293ab3fd986b").claim("realm_access",Map.of("roles",List.of("nextai.create"))).build();
   for(var settings:List.of(new WorkspaceStore.Settings(false,true,16000,8192),new WorkspaceStore.Settings(true,false,16000,8192),new WorkspaceStore.Settings(true,true,1,8192))){store.saveSettings(settings);assertThrows(ResponseStatusException.class,()->api.suggest(jwt,new AssistApi.Task("Synthetic input text","en")));}assertEquals(0,calls);
  }
+ @Test void oldSettingsClientsCannotSilentlyDisableLocalMasking(){
+  var access=new Access("a5bbb209-9809-5982-b8a2-293ab3fd986b");var api=new WorkspaceApi(access,registry,store,null);
+  var jwt=org.springframework.security.oauth2.jwt.Jwt.withTokenValue("synthetic").header("alg","none").claim("sub","test").claim("institution_id","a5bbb209-9809-5982-b8a2-293ab3fd986b").claim("realm_access",Map.of("roles",List.of("nextai.manage"))).build();
+  store.saveSettings(new WorkspaceStore.Settings(true,true,16000,8192,true));
+  api.saveSettings(jwt,new WorkspaceApi.SettingsUpdate(true,true,1000,100,null));assertTrue(store.snapshot().settings().localMaskingEnabled());
+  api.saveSettings(jwt,new WorkspaceApi.SettingsUpdate(true,true,1000,100,false));assertFalse(store.snapshot().settings().localMaskingEnabled());
+ }
 }
