@@ -32,7 +32,7 @@ class NextShieldClient {
  }
 
  Session mask(String prompt) {
-  var node=post("/api/v1/mask",Map.of("text",prompt));
+  var node=post("/api/v1/encode",Map.of("text",prompt));
   String masked=node.path("masked_text").asText();
   String id=node.path("session_id").asText();
   String key=node.path("restore_key").asText();
@@ -42,7 +42,7 @@ class NextShieldClient {
  }
 
  String restore(Session s,String maskedResponse) {
-  var node=post("/api/v1/restore",Map.of("text",maskedResponse,"session_id",s.id(),"restore_key",s.key()));
+  var node=post("/api/v1/decode",Map.of("text",maskedResponse,"session_id",s.id(),"restore_key",s.key()));
   if(!node.has("text")||!node.path("unresolved_tokens").isArray()||node.path("unresolved_tokens").size()!=0)
    throw unavailable();
   String restored=node.path("text").asText();
