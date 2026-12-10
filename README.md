@@ -2,6 +2,14 @@
 
 [English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
 
+## Related work · NextHuman / NextHumanAI / NextAI
+
+Provides shared model and tool infrastructure and enforces authority and approval outside the model.
+
+[NextHuman](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHuman/README.md) · [NextHumanAI](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHumanAI/README.md) · [Analysis](https://github.com/human-centered-computing/nextroadmap/blob/main/NextAI/ANALYSIS.md) · [Next Agora: Collaboration criteria](https://github.com/human-centered-computing/nextagora/blob/main/NextDiscussion/human-centered-transformation-architecture/governance/digital-and-ai-governance/human-ai-oversight/NEXT-HUMAN-CRITERIA.md)
+
+
+
 > This private repository is initialized from the Framework specification. Implementation, release and operational readiness require separate review. The original Framework material and history are preserved.
 >
 > [Source specification](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextAI/README.md) · [Planning and analysis](https://github.com/human-centered-computing/nextroadmap/tree/main/NextAI)
