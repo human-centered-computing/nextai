@@ -1,5 +1,7 @@
 # NextAI
 
+**NextLife modülü.**
+
 ![NextAI: Ortak model ve araç altyapısı](assets/module-cover.webp)
 
 [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
@@ -14,7 +16,7 @@
 
 NextAI ortak model ve araç erişimini sağlar; yetkiyi ve onayı modelden bağımsız denetler.
 
-[Analiz](https://github.com/human-centered-computing/nextroadmap/blob/main/NextAI/ANALYSIS.tr.md) · [NextHuman](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHuman/README.tr.md) · [NextHumanAI](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHumanAI/README.tr.md) · [Next Agora: İş birliği ölçütleri](https://github.com/human-centered-computing/nextagora/blob/main/NextDiscussion/human-centered-transformation-architecture/governance/digital-and-ai-governance/human-ai-oversight/NEXT-HUMAN-CRITERIA.tr.md)
+[Analiz](https://github.com/human-centered-computing/nextroadmap/blob/main/NextAI/ANALYSIS.tr.md) · [NextHuman](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHuman/README.tr.md) · [NextHumanAI](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHumanAI/README.tr.md) · [NextAgora: İş birliği ölçütleri](https://github.com/human-centered-computing/nextagora/blob/main/NextDiscussion/human-centered-transformation-architecture/governance/digital-and-ai-governance/human-ai-oversight/NEXT-HUMAN-CRITERIA.tr.md)
 
 ## Depo ve modül bağımlılıkları
 
