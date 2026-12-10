@@ -2,9 +2,22 @@
 
 **NextLife module.**
 
+**Read in:** [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
 ![NextAI: Shared model and tool infrastructure](assets/module-cover.webp)
 
-[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+## Role in NextLife
+
+Shared infrastructure for models and tools; it checks authorization and required approval before actions.
+
+## Related modules
+
+- [NextRole](https://github.com/human-centered-computing/nextrole/blob/main/README.md) · Defines who may do what and within which scope.
+- [NextApproval](https://github.com/human-centered-computing/nextapproval/blob/main/README.md) · Records an authorized human decision for the reviewed project revision.
+- [NextLog](https://github.com/human-centered-computing/nextlog/blob/main/README.md) · Records authorized operational and security events. A log does not prove human benefit.
+- [NextHumanAI](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHumanAI/README.md) · Specialized support built on NextAI; it organizes evidence and flags gaps or contradictions. It does not decide.
+
+## Existing documentation
 
 ## Place in NextLife
 

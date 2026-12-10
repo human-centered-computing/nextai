@@ -2,9 +2,22 @@
 
 **NextLife modülü.**
 
+**Dil seçimi:** [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
 ![NextAI: Ortak model ve araç altyapısı](assets/module-cover.webp)
 
-[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+## NextLife’taki görevi
+
+Ortak model ve araç altyapısıdır. İşlem öncesinde yetkiyi ve gereken onayı denetler.
+
+## İlgili modüller
+
+- [NextRole](https://github.com/human-centered-computing/nextrole/blob/main/README.tr.md) · Kimin, hangi işlemi, hangi yetki sınırları içinde yapabileceğini tanımlar.
+- [NextApproval](https://github.com/human-centered-computing/nextapproval/blob/main/README.tr.md) · Yetkili insanın kararını incelenen proje sürümüyle ilişkilendirerek kaydeder.
+- [NextLog](https://github.com/human-centered-computing/nextlog/blob/main/README.tr.md) · İzin verilen işlem ve güvenlik olaylarını kaydeder. Kayıt, tek başına insan faydasının kanıtı değildir.
+- [NextHumanAI](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHumanAI/README.tr.md) · NextAI üzerine kurulan uzman destek modülüdür. Kanıtları düzenler, eksikleri ve çelişkileri işaretler; karar vermez.
+
+## Mevcut dokümantasyon
 
 ## NextLife içindeki konumu
 

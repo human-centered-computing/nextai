@@ -1,6 +1,27 @@
 # NextAI
 
-[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+**وحدة NextLife.**
+
+**اختر اللغة:** [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+![NextAI · وحدة NextLife](assets/module-cover.webp)
+
+## الدور في NextLife
+
+بنية تحتية مشتركة للنماذج والأدوات تتحقق من الصلاحيات والموافقات المطلوبة قبل تنفيذ الإجراءات.
+
+![NextAI · مخطط علاقات الوحدة](assets/module-relationships.shared.svg)
+
+*يعرض المخطط علاقات التصميم، ولا يثبت وجود تكامل تشغيلي.*
+
+## الوحدات ذات الصلة
+
+- [NextRole](https://github.com/human-centered-computing/nextrole/blob/main/README.ar.md) · يحدد من يحق له تنفيذ كل إجراء، وضمن أي نطاق.
+- [NextApproval](https://github.com/human-centered-computing/nextapproval/blob/main/README.ar.md) · يسجل قرار الشخص المخوّل بشأن نسخة المشروع التي خضعت للمراجعة.
+- [NextLog](https://github.com/human-centered-computing/nextlog/blob/main/README.ar.md) · يسجل الأحداث التشغيلية والأمنية المصرّح بها. والسجل ليس دليلًا على تحقق منفعة للناس.
+- [NextHumanAI](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHumanAI/README.ar.md) · دعم متخصص مبني على NextAI ينظم الأدلة وينبّه إلى الثغرات أو التناقضات. لا يتخذ القرارات.
+
+## الوثائق الحالية
 
 > تم إعداد هذا المستودع الخاص استنادًا إلى مواصفات إطار العمل. يتطلب التنفيذ والإصدار والجاهزية التشغيلية مراجعة مستقلة. وتُحفظ المواد الأصلية وسجلها في إطار العمل.
 >
