@@ -1,6 +1,14 @@
 # NextAI
 
+![NextAI: Ortak model ve araç altyapısı](assets/module-cover.webp)
+
 [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+## NextLife içindeki konumu
+
+![Ortak model ve araç altyapısı. İşlem öncesi yetkiyi ve onayı denetler.](assets/module-relationships.tr.svg)
+
+*Tasarım ilişkileri · Çalışan entegrasyon iddiası değildir.*
 
 ## İlgili çalışmalar · NextHuman / NextHumanAI / NextAI
 

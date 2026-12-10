@@ -1,5 +1,7 @@
 # NextAI
 
+![NextAI: Gemeinsame Modell- und Werkzeuginfrastruktur](assets/module-cover.webp)
+
 [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 > Dieses private Repository wurde anhand der Framework-Spezifikation eingerichtet. Implementierung, Veröffentlichung und Betriebsreife erfordern eine gesonderte Prüfung. Originalmaterial und Historie bleiben im Framework erhalten.
@@ -7,6 +9,12 @@
 > [Quellspezifikation](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextAI/README.de.md) · [Planung und Analyse](https://github.com/human-centered-computing/nextroadmap/tree/main/NextAI)
 
 > **Lokalisierungsstandard:** Englisch ist die maßgebliche Standard- und Ausweichsprache; Deutsch, Türkisch und Arabisch sind obligatorische auswählbare Übersetzungen. Bestehende zusätzliche Sprachen können beibehalten werden. Siehe [HCC-Richtlinie](https://github.com/human-centered-computing/.github/blob/main/POLICIES.md#10-multilingual-and-universal-design).
+
+## Rolle in NextLife
+
+![Gemeinsame Modell- und Werkzeuginfrastruktur. Prüft vorab Berechtigung und Freigabe.](assets/module-relationships.de.svg)
+
+*Vorgesehene Beziehungen · Kein Nachweis einer laufenden Integration.*
 
 ## Repository und Modulabhängigkeiten
 
