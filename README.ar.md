@@ -1,6 +1,6 @@
 # NextAI
 
-[English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
+[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 > تم إعداد هذا المستودع الخاص استنادًا إلى مواصفات إطار العمل. يتطلب التنفيذ والإصدار والجاهزية التشغيلية مراجعة مستقلة. وتُحفظ المواد الأصلية وسجلها في إطار العمل.
 >
@@ -80,3 +80,9 @@ Google يرفض عميل الاشتراك المثبت؛ وتتطلب واجها
 ## بوابة وثائق API وسياسة الخصوصية
 
 تتوفر عقود API والأدلة ذات الإصدارات عبر `/nextdeveloper/<module-id>` مثل `/nextdeveloper/nextai`، وتعرض `/nextdeveloper/docs` وحدات المؤسسة. يربط NextRoadmap كل وحدة بوثائقها. تُعرض مراجعة المصدر واللغة الأصلية والتنزيل المحلي وغياب عقد API بوضوح. لا تُنفذ الأمثلة ولا تُمنح صلاحيات API. إخفاء NextAI الخارجي إلزامي، والإخفاء الداخلي إعداد إداري. تسري قيود الإيقاف والوصول الخارجي والحجم أيضًا على المساعدة القديمة. [دليل API بالإنجليزية](https://github.com/human-centered-computing/nextai/blob/main/docs/API-USAGE.md).
+
+## أعمال ذات صلة · NextHuman / NextHumanAI / NextAI
+
+يوفر NextAI وصولًا مشتركًا إلى النماذج والأدوات، ويتحقق من الصلاحيات والموافقات خارج النموذج.
+
+[التحليل](https://github.com/human-centered-computing/nextroadmap/blob/main/NextAI/ANALYSIS.ar.md) · [NextHuman](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHuman/README.ar.md) · [NextHumanAI](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHumanAI/README.ar.md) · [Next Agora: معايير التعاون](https://github.com/human-centered-computing/nextagora/blob/main/NextDiscussion/human-centered-transformation-architecture/governance/digital-and-ai-governance/human-ai-oversight/NEXT-HUMAN-CRITERIA.ar.md)

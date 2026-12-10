@@ -1,20 +1,12 @@
 # NextAI
 
-[English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
+[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 ## İlgili çalışmalar · NextHuman / NextHumanAI / NextAI
 
-NextLife’ın ortak model ve araç altyapısıdır; yetki ve onay sınırlarını modelden bağımsız uygular.
+NextAI ortak model ve araç erişimini sağlar; yetkiyi ve onayı modelden bağımsız denetler.
 
-[NextHuman](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHuman/README.tr.md) · [NextHumanAI](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHumanAI/README.tr.md) · [Analiz](https://github.com/human-centered-computing/nextroadmap/blob/main/NextAI/ANALYSIS.tr.md) · [Next Agora: İş birliği ölçütleri](https://github.com/human-centered-computing/nextagora/blob/main/NextDiscussion/human-centered-transformation-architecture/governance/digital-and-ai-governance/human-ai-oversight/NEXT-HUMAN-CRITERIA.tr.md)
-
-
-
-> Bu özel depo Framework tanımından başlatılmıştır. Geliştirme, sürüm ve işletim hazırlığı ayrı inceleme gerektirir. Asıl Framework malzemesi ve geçmişi korunur.
->
-> [Kaynak tanım](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextAI/README.tr.md) · [Planlama ve analiz](https://github.com/human-centered-computing/nextroadmap/tree/main/NextAI)
-
-> **Yerelleştirme standardı:** İngilizce esas, varsayılan ve yedek dildir; Almanca, Türkçe ve Arapça zorunlu seçilebilir çevirilerdir. Mevcut ek diller korunabilir. Bkz. [HCC politikası](https://github.com/human-centered-computing/.github/blob/main/POLICIES.md#10-multilingual-and-universal-design).
+[Analiz](https://github.com/human-centered-computing/nextroadmap/blob/main/NextAI/ANALYSIS.tr.md) · [NextHuman](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHuman/README.tr.md) · [NextHumanAI](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHumanAI/README.tr.md) · [Next Agora: İş birliği ölçütleri](https://github.com/human-centered-computing/nextagora/blob/main/NextDiscussion/human-centered-transformation-architecture/governance/digital-and-ai-governance/human-ai-oversight/NEXT-HUMAN-CRITERIA.tr.md)
 
 ## Depo ve modül bağımlılıkları
 

@@ -1,6 +1,6 @@
 # NextAI
 
-[English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
+[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 > Dieses private Repository wurde anhand der Framework-Spezifikation eingerichtet. Implementierung, Veröffentlichung und Betriebsreife erfordern eine gesonderte Prüfung. Originalmaterial und Historie bleiben im Framework erhalten.
 >
@@ -81,3 +81,9 @@ Das Modul ist unter `/nextshield` in der gemeinsamen NextLife-Oberfläche in vie
 ## API-Dokumentationsportal und Datenschutz
 
 Versionierte API-Dokumente und Leitfäden stehen unter `/nextdeveloper/<modul-id>`, etwa `/nextdeveloper/nextai`; `/nextdeveloper/docs` listet die Institutionsmodule. NextRoadmap verlinkt jedes Modul. Das Portal zeigt Quellrevision, Sprachfallback, lokale Downloads und fehlende API-Verträge ausdrücklich an. Es führt keine Beispiele aus und erteilt keine API-Rechte. Externe NextAI-Maskierung ist verpflichtend; interne Maskierung ist eine Verwaltungseinstellung. Pause, externe Freigabe und Grenzen gelten auch für ältere Assistenzendpunkte. [API-Nutzung, Englisch](https://github.com/human-centered-computing/nextai/blob/main/docs/API-USAGE.md).
+
+## Verwandte Arbeiten · NextHuman / NextHumanAI / NextAI
+
+NextAI stellt den gemeinsamen Zugang zu Modellen und Werkzeugen bereit und prüft Berechtigungen und Freigaben außerhalb des Modells.
+
+[Analyse](https://github.com/human-centered-computing/nextroadmap/blob/main/NextAI/ANALYSIS.de.md) · [NextHuman](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHuman/README.de.md) · [NextHumanAI](https://github.com/human-centered-computing/nextroadmap/blob/main/NextHumanAI/README.de.md) · [Next Agora: Kriterien für die Zusammenarbeit](https://github.com/human-centered-computing/nextagora/blob/main/NextDiscussion/human-centered-transformation-architecture/governance/digital-and-ai-governance/human-ai-oversight/NEXT-HUMAN-CRITERIA.de.md)
