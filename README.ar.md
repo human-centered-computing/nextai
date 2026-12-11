@@ -2,6 +2,8 @@
 
 # NextAI
 
+[سير العمل والخوارزمية (بالإنجليزية)](docs/WORKFLOW.md)
+
 **وحدة NextLife.**
 
 ![NextAI · وحدة NextLife](assets/module-cover.webp)

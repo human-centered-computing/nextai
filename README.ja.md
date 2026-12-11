@@ -2,6 +2,8 @@
 
 # NextAI
 
+[ワークフローとアルゴリズム（英語）](docs/WORKFLOW.md)
+
 **NextLifeモジュール.**
 
 ![NextAI · NextLifeモジュール](assets/module-cover.webp)

@@ -2,6 +2,8 @@
 
 # NextAI
 
+[İş akışı ve algoritma](docs/WORKFLOW.tr.md)
+
 **NextLife modülü.**
 
 ![NextAI: Ortak model ve araç altyapısı](assets/module-cover.webp)
