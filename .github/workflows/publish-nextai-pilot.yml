@@ -1,4 +1,4 @@
-name: NextAI image pilot
+name: Publish NextAI image
 on:
   push:
     branches: [release/nextai-image-pilot]
@@ -8,14 +8,14 @@ permissions:
   packages: write
 concurrency:
   group: nextai-private-image-pilot
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   publish:
     if: github.repository == 'human-centered-computing/nextai' && github.ref == 'refs/heads/release/nextai-image-pilot'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      IMAGE: ghcr.io/human-centered-computing/nextai-pilot
+      IMAGE: ghcr.io/human-centered-computing/nextai
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -41,7 +41,11 @@ jobs:
           done
           docker logs --tail 70 nextai-pilot-smoke >&2
           exit 1
-      - name: Publish the immutable pilot image and verify its digest
+      - name: Reject an existing anonymously accessible target
+        run: |
+          code=$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' "https://ghcr.io/token?service=ghcr.io&scope=repository:human-centered-computing/nextai:pull")
+          case "$code" in 401|403|404) ;; *) echo "Cannot verify that the target denies anonymous pulls (HTTP $code)." >&2; exit 1;; esac
+      - name: Publish the immutable image and verify its digest
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
