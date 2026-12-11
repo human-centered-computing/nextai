@@ -1,7 +1,5 @@
 name: Publish NextAI image
 on:
-  push:
-    branches: [release/nextai-image-pilot]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publish:
-    if: github.repository == 'human-centered-computing/nextai' && github.ref == 'refs/heads/release/nextai-image-pilot'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'human-centered-computing/nextai' && github.ref == 'refs/heads/release/nextai-image-pilot'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
