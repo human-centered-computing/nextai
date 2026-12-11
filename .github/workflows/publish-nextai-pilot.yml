@@ -1,0 +1,60 @@
+name: NextAI image pilot
+on:
+  push:
+    branches: [release/nextai-image-pilot]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: nextai-private-image-pilot
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'human-centered-computing/nextai' && github.ref == 'refs/heads/release/nextai-image-pilot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      IMAGE: ghcr.io/human-centered-computing/nextai-pilot
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build the tested runtime image
+        run: |
+          docker build --pull --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag "$IMAGE:sha-$GITHUB_SHA" .
+          test "$(docker image inspect --format '{{.Config.User}}' "$IMAGE:sha-$GITHUB_SHA")" = 10001
+      - name: Smoke-test the runtime without network and real data
+        run: |
+          trap 'docker rm -f nextai-pilot-smoke >/dev/null 2>&1 || true' EXIT
+          docker run -d --name nextai-pilot-smoke --network none \
+            -e ISSUER_URI=http://localhost/realms/test \
+            -e JWKS_URI=http://localhost/realms/test/protocol/openid-connect/certs \
+            -e INSTITUTION_ID=00000000-0000-0000-0000-000000000001 \
+            -e NEXTAI_REGISTRY_PATH=/data/registry.json \
+            -e NEXTAI_PROVIDER_APPROVED=false "$IMAGE:sha-$GITHUB_SHA"
+          for i in $(seq 1 30); do
+            if docker exec nextai-pilot-smoke curl -fsS http://127.0.0.1:8107/actuator/health | grep -q '"status":"UP"'; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs --tail 70 nextai-pilot-smoke >&2
+          exit 1
+      - name: Publish the immutable pilot image and verify its digest
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          unset GHCR_TOKEN
+          tag="$IMAGE:sha-$GITHUB_SHA"
+          docker push "$tag"
+          ref=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$tag" | grep -F "$IMAGE@" | head -n 1)
+          case "$ref" in "$IMAGE"@sha256:*) ;; *) exit 1 ;; esac
+          digest="${ref##*@sha256:}"
+          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+          docker buildx imagetools inspect "$ref" >/dev/null
+          printf '### Verified NextAI runtime image (linux/amd64)\n\n`%s`\n' "$ref" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Verified image: %s\n' "$ref"
