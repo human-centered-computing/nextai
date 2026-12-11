@@ -33,20 +33,21 @@ class NextShieldClient {
 
  Session mask(String prompt) {
   var node=post("/api/v1/mask",Map.of("text",prompt));
-  String masked=node.path("masked_text").asText();
-  String id=node.path("session_id").asText();
-  String key=node.path("restore_key").asText();
-  if(masked.isBlank()||id.length()<16||key.length()<32||!node.path("review_required").asBoolean(true))
+  String masked=requiredString(node,"masked_text");
+  String id=requiredString(node,"session_id");
+  String key=requiredString(node,"restore_key");
+  if(!id.matches("[A-Za-z0-9_-]{16,64}")||!key.matches("[A-Za-z0-9_-]{32,128}")||
+     !node.path("review_required").isBoolean()||!node.path("review_required").booleanValue())
    throw unavailable();
   return new Session(id,key,masked);
  }
 
  String restore(Session s,String maskedResponse) {
   var node=post("/api/v1/restore",Map.of("text",maskedResponse,"session_id",s.id(),"restore_key",s.key()));
-  if(!node.has("text")||!node.path("unresolved_tokens").isArray()||node.path("unresolved_tokens").size()!=0)
+  if(!node.path("unresolved_tokens").isArray()||node.path("unresolved_tokens").size()!=0)
    throw unavailable();
-  String restored=node.path("text").asText();
-  if(restored.isBlank()||restored.length()>48000)throw unavailable();
+  String restored=requiredString(node,"text");
+  if(restored.length()>48000)throw unavailable();
   return restored;
  }
 
@@ -69,11 +70,19 @@ class NextShieldClient {
    try(InputStream stream=response.body()) {
     byte[] bytes=stream.readNBytes(131073);
     if(response.statusCode()!=200||bytes.length>131072)throw unavailable();
-    return json.readTree(bytes);
+    var node=json.readTree(bytes);
+    if(node==null||!node.isObject())throw unavailable();
+    return node;
    }
   } catch(InterruptedException e){Thread.currentThread().interrupt();throw unavailable();}
     catch(ResponseStatusException e){throw e;}
     catch(Exception e){throw unavailable();}
+ }
+
+ private static String requiredString(JsonNode node,String field){
+  var value=node.path(field);
+  if(!value.isString()||value.asText().isBlank())throw unavailable();
+  return value.asText();
  }
 
  private URI endpoint(String path){
