@@ -2,6 +2,8 @@
 
 # NextAI
 
+[Workflow and algorithm](docs/WORKFLOW.md)
+
 **NextLife module.**
 
 ![NextAI: Shared model and tool infrastructure](assets/module-cover.webp)

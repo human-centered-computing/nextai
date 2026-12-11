@@ -2,6 +2,8 @@
 
 # NextAI
 
+[Ablauf und Algorithmus (Englisch)](docs/WORKFLOW.md)
+
 **NextLife-Modul.**
 
 ![NextAI: Gemeinsame Modell- und Werkzeuginfrastruktur](assets/module-cover.webp)
