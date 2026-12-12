@@ -1,0 +1,206 @@
+name: Verify and publish exact NextAI candidate (no deploy)
+on:
+  push:
+    branches: [release/nextai-locked-cda0c54e]
+    paths: [.github/workflows/verify-and-publish-locked-nextai.yml]
+permissions:
+  contents: read
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      EXPECTED_SOURCE: cda0c54eac6264086c3cc2e73f2577671816f066
+      JWKS_IMAGE: docker.io/library/nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Build exact public source, including Java tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_SOURCE"
+          test "$(git diff --name-only "$EXPECTED_SOURCE" HEAD)" = ".github/workflows/verify-and-publish-locked-nextai.yml"
+          test "$(git diff --name-only "$EXPECTED_SOURCE" HEAD -- Dockerfile backend LICENSE)" = ""
+          context=$(mktemp -d)
+          trap 'rm -r -- "$context"' EXIT
+          git archive "$EXPECTED_SOURCE" Dockerfile backend LICENSE | tar -x -C "$context"
+          grep -Fxq '                    GNU AFFERO GENERAL PUBLIC LICENSE' "$context/LICENSE"
+          docker build --pull --platform linux/amd64 --label "org.opencontainers.image.revision=$EXPECTED_SOURCE" \
+            --tag nextai-compiled:locked "$context"
+          docs="$context/dist/docs"
+          mkdir -p "$docs/java-notices"
+          cp "$context/LICENSE" "$docs/"
+          git archive --format=tar "$EXPECTED_SOURCE" | gzip -n > "$docs/nextai-corresponding-source.tar.gz"
+          (cd "$docs" && sha256sum nextai-corresponding-source.tar.gz > nextai-corresponding-source.sha256)
+          cid=$(docker create --network none nextai-compiled:locked)
+          trap 'docker rm -f "$cid" >/dev/null 2>&1 || true; rm -r -- "$context"' EXIT
+          docker cp "$cid:/app/nextai.jar" "$context/app.jar"
+          docker run --rm --network none --entrypoint dpkg-query nextai-compiled:locked -W > "$docs/ubuntu-package-versions.txt"
+          docker run --rm --network none --entrypoint java nextai-compiled:locked -version > "$docs/java-version.txt" 2>&1
+          DOCS="$docs" JAR="$context/app.jar" python3 - <<'PY'
+          import io, os, pathlib, re, zipfile
+          base = pathlib.Path(os.environ["DOCS"]) / "java-notices"
+          with zipfile.ZipFile(os.environ["JAR"]) as app:
+              libraries = sorted(n for n in app.namelist() if re.fullmatch(r"BOOT-INF/lib/[-_.+a-zA-Z0-9]+[.]jar", n))
+              (base / "libraries.txt").write_text("\n".join(libraries) + "\n")
+              for lib in libraries:
+                  folder = base / pathlib.PurePosixPath(lib).name
+                  with zipfile.ZipFile(io.BytesIO(app.read(lib))) as jar:
+                      for index, name in enumerate(sorted(jar.namelist())):
+                          head = pathlib.PurePosixPath(name).name
+                          if name.endswith("/") or not re.match(r"^(LICENSE|NOTICE|COPYING|DEPENDENCIES|CREDITS|COPYRIGHT)([.\-_].*)?$", head, re.I):
+                              continue
+                          folder.mkdir(exist_ok=True)
+                          safe = re.sub(r"[^-_.a-zA-Z0-9]", "_", head)
+                          (folder / f"{index:05d}-{safe}").write_bytes(jar.read(name))
+          PY
+          cat > "$docs/SOURCE.txt" <<EOF
+          NextAI application revision: $EXPECTED_SOURCE
+          Corresponding source: https://github.com/human-centered-computing/nextai/tree/$EXPECTED_SOURCE
+          The corresponding locked public product tree (including its build recipe and license) is also archived beside this file. No institutional configuration is included.
+          The application license is preserved separately. Individual dependency licenses remain in the shipped JAR and are copied where present in java-notices/.
+          Eclipse Temurin upstream sources and notices: https://github.com/adoptium/temurin25-binaries
+          Ubuntu sources and distribution notices: https://launchpad.net/ubuntu/+source ; installed package versions in ubuntu-package-versions.txt; distribution notices in /usr/share/doc.
+          The base image and apt demand are as identified in the locked product Dockerfile. This candidate adds only the notice/source directory to the exact product build.
+          EOF
+          cat > "$context/dist/Dockerfile" <<EOF
+          FROM nextai-compiled:locked
+          COPY docs/ /usr/share/doc/nextai/
+          LABEL org.opencontainers.image.licenses="AGPL-3.0-only" org.opencontainers.image.url="https://github.com/human-centered-computing/nextai/tree/$EXPECTED_SOURCE"
+          EOF
+          docker build --platform linux/amd64 --tag nextai-locked:verify "$context/dist"
+          docker run --rm --network none --entrypoint /bin/sh nextai-locked:verify -ec \
+            'cd /usr/share/doc/nextai && sha256sum -c nextai-corresponding-source.sha256 && test -s LICENSE && test -s java-notices/libraries.txt && test -s ubuntu-package-versions.txt'
+          test "$(docker image inspect nextai-locked:verify --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')" = "$EXPECTED_SOURCE"
+      - name: Smoke real container with signed synthetic identity and external inference disabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture=$(mktemp -d)
+          trap 'docker rm -f nextai-verify jwt-fixture >/dev/null 2>&1 || true; docker network rm verify-nextai >/dev/null 2>&1 || true; rm -r -- "$fixture"' EXIT
+          mkdir -p "$fixture/public"
+          chmod 755 "$fixture" "$fixture/public"
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$fixture/synthetic.pem" >/dev/null 2>&1
+          export ISSUER_URI=http://jwt-fixture/realms/synthetic
+          export INSTITUTION_ID=3c87850b-f6d9-423d-9421-e7fe49830f21
+          FIXTURE="$fixture" python3 - <<'PY'
+          import base64, json, os, pathlib, subprocess, time
+          work = pathlib.Path(os.environ["FIXTURE"])
+          key = work / "synthetic.pem"
+          def b64(data):
+              return base64.urlsafe_b64encode(data).rstrip(b"=")
+          modulus = bytes.fromhex(subprocess.check_output(["openssl","rsa","-in",str(key),"-noout","-modulus"],text=True).strip().split("=",1)[1])
+          (work/"public"/"jwks.json").write_text(json.dumps({"keys":[{"kty":"RSA","use":"sig","alg":"RS256","kid":"synthetic","n":b64(modulus).decode(),"e":"AQAB"}]}))
+          for name, audience, scope, role in [
+              ("viewer","nextai-api",os.environ["INSTITUTION_ID"],"nextai.view"),
+              ("wrong-audience","wrong-api",os.environ["INSTITUTION_ID"],"nextai.view"),
+              ("wrong-scope","nextai-api","0761ac72-b736-4aa2-8d1f-50279f8a2ad4","nextai.view"),
+              ("no-role","nextai-api",os.environ["INSTITUTION_ID"],"nextai.readonly"),
+              ("operator","nextai-api",os.environ["INSTITUTION_ID"],"nextai.create"),
+          ]:
+              claims = {"iss":os.environ["ISSUER_URI"],"aud":audience,"sub":"synthetic-viewer",
+                  "iat":int(time.time()),"exp":int(time.time())+600,"institution_id":scope,
+                  "realm_access":{"roles":[role]}}
+              header = {"alg":"RS256","kid":"synthetic"}
+              data=b".".join(b64(json.dumps(x,separators=(",",":")).encode()) for x in (header,claims))
+              signature=subprocess.check_output(["openssl","dgst","-sha256","-sign",str(key)],input=data)
+              (work/name).write_bytes(data+b"."+b64(signature))
+          PY
+          docker network create --internal verify-nextai
+          docker run -d --network verify-nextai --name jwt-fixture \
+            --mount "type=bind,source=$fixture/public,target=/usr/share/nginx/html,readonly" "$JWKS_IMAGE"
+          docker run -d --network verify-nextai --name nextai-verify \
+            -e ISSUER_URI -e INSTITUTION_ID -e JWKS_URI=http://jwt-fixture/jwks.json \
+            -e NEXTAI_PROVIDER_APPROVED=false -e NEXTAI_REGISTRY_PATH=/data/synthetic-registry.json \
+            nextai-locked:verify
+          for attempt in $(seq 1 60); do
+            if docker exec nextai-verify curl -fsS --max-time 2 http://127.0.0.1:8107/actuator/health > "$fixture/health.json"; then break; fi
+            sleep 2
+          done
+          jq -e '.status=="UP"' "$fixture/health.json" >/dev/null
+          curl_in() { docker exec nextai-verify curl --silent --show-error --max-time 10 "$@"; }
+          auth() { curl_in -H "Authorization: Bearer $(cat "$fixture/$1")" "${@:2}"; }
+          endpoint=http://127.0.0.1:8107/api/nextai/policy
+          test "$(curl_in -o /dev/null -w '%{http_code}' "$endpoint")" = 401
+          test "$(auth wrong-audience -o /dev/null -w '%{http_code}' "$endpoint")" = 401
+          test "$(auth wrong-scope -o /dev/null -w '%{http_code}' "$endpoint")" = 403
+          test "$(auth no-role -o /dev/null -w '%{http_code}' "$endpoint")" = 403
+          auth viewer -f "$endpoint" | jq -e '.mode=="ASSIST" and .providerConfigured==false and .requiresHumanReview==true and .automaticActionsEnabled==false' >/dev/null
+          suggest=http://127.0.0.1:8107/api/nextai/voice/suggest
+          test "$(auth operator -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data '{"text":"Synthetic validation only.","language":"en"}' "$suggest")" = 503
+          echo "Health UP; correctly signed local JWT accepted; anonymous, wrong audience, institution and role denied; inference unavailable with no provider."
+      - name: Prepare verified image archive for the separate publish job
+        run: |
+          set -euo pipefail
+          docker save nextai-locked:verify | gzip -1 > nextai-verified.tar.gz
+          sha256sum nextai-verified.tar.gz > nextai-verified.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nextai-verified-image
+          path: |
+            nextai-verified.tar.gz
+            nextai-verified.sha256
+          retention-days: 2
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/nextai-locked-cda0c54e'
+    needs: build-and-smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      EXPECTED_SOURCE: cda0c54eac6264086c3cc2e73f2577671816f066
+      IMAGE: ghcr.io/human-centered-computing/nextai
+      GHCR_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nextai-verified-image
+      - name: Confirm private publication and digest pull of the verified image
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c nextai-verified.sha256
+          docker load < nextai-verified.tar.gz
+          state=$(mktemp -d)
+          trap 'rm -r -- "$state"; docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          anon_url='https://ghcr.io/token?service=ghcr.io&scope=repository:human-centered-computing/nextai:pull'
+          anon_check() {
+            status=$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' "$anon_url")
+            case "$status" in 401|403) echo "Anonymous pull denied: HTTP $status";;
+              *) echo "Unexpected anonymous registry access: HTTP $status"; return 1;;
+            esac
+          }
+          privacy_check() {
+            status=$(curl --silent --show-error --max-time 15 --output "$state/package.json" --write-out '%{http_code}' \
+              -H "Authorization: Bearer $GHCR_TOKEN" https://api.github.com/orgs/human-centered-computing/packages/container/nextai)
+            case "$status" in
+              200) jq -e '.visibility == "private"' "$state/package.json" >/dev/null ;;
+              403|404) echo "Visibility metadata unavailable (HTTP $status); GHCR defaults new packages to private; anonymous pull independently denied." ;;
+              *) echo "Cannot confirm package access: HTTP $status"; return 1 ;;
+            esac
+          }
+          anon_check
+          privacy_check
+          fields() { docker image inspect "$1" | jq -S '.[0] | {Os, Architecture, Variant, Created, Author, Config, RootFS}'; }
+          fields nextai-locked:verify > "$state/reviewed.json"
+          jq -e --arg rev "$EXPECTED_SOURCE" '.Os=="linux" and .Architecture=="amd64" and .Config.Labels["org.opencontainers.image.revision"]==$rev and .Config.Labels["org.opencontainers.image.source"]=="https://github.com/human-centered-computing/nextai"' "$state/reviewed.json" >/dev/null
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          ref="$IMAGE:candidate-${EXPECTED_SOURCE:0:12}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if docker buildx imagetools inspect "$ref" >/dev/null 2>&1; then echo "Refusing to overwrite existing tag"; exit 1; fi
+          docker tag nextai-locked:verify "$ref"
+          docker image push --platform linux/amd64 "$ref" | tee "$state/push.log"
+          digest=$(sed -n 's/.*digest: \(sha256:[a-f0-9]\{64\}\).*/\1/p' "$state/push.log" | sort -u)
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          pinned="$IMAGE@$digest"
+          docker pull --platform linux/amd64 "$pinned"
+          fields "$pinned" > "$state/downloaded.json"
+          cmp "$state/reviewed.json" "$state/downloaded.json"
+          anon_check
+          privacy_check
+          printf 'Verified immutable NextAI candidate: %s\nExact source with license: https://github.com/human-centered-computing/nextai/tree/%s\nMatching tested image config and ordered layer IDs. No deployment.\n' "$pinned" "$EXPECTED_SOURCE" | tee -a "$GITHUB_STEP_SUMMARY"
