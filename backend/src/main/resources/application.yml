@@ -29,6 +29,7 @@ nextai:
 
   registry:
     path: ${NEXTAI_REGISTRY_PATH:.runtime/registry.json}
+    seed-defaults: ${NEXTAI_SEED_DEFAULTS:true}
   workers:
     codex: ${NEXTAI_CODEX_WORKER:}
     gemini: ${NEXTAI_GEMINI_WORKER:}
@@ -38,6 +39,7 @@ nextai:
 
   routes:
     path: ${NEXTAI_ROUTES_PATH:}
+    seed-defaults: ${NEXTAI_SEED_DEFAULTS:true}
   shield:
     url: ${NEXTSHIELD_URL:}
     token: ${NEXTSHIELD_SERVICE_TOKEN:}

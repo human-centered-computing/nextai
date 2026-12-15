@@ -26,12 +26,27 @@ class Registry {
  private final Path file;
  private final ObjectMapper json;
  private final Set<String> localEndpoints;
- Registry(ObjectMapper json,String path)throws Exception{this(json,path,"");}
+ Registry(ObjectMapper json,String path)throws Exception{this(json,path,"",false);}
+ Registry(ObjectMapper json,String path,String localEndpoints)throws Exception{this(json,path,localEndpoints,false);}
  @org.springframework.beans.factory.annotation.Autowired
- Registry(ObjectMapper json, @Value("${nextai.registry.path:.runtime/registry.json}") String path, @Value("${nextai.local.endpoints:}") String localEndpoints) throws Exception {
+ Registry(ObjectMapper json, @Value("${nextai.registry.path:.runtime/registry.json}") String path, @Value("${nextai.local.endpoints:}") String localEndpoints, @Value("${nextai.registry.seed-defaults:false}") boolean seedDefaults) throws Exception {
   this.localEndpoints=new HashSet<>(Arrays.asList(localEndpoints.split(",")));
   this.json=json; file=Path.of(path).toAbsolutePath();
-  state=Files.exists(file)?json.readValue(file.toFile(),State.class):new State(new TreeMap<>(),new TreeMap<>(),new TreeMap<>());
+  if(Files.exists(file)){
+   state=json.readValue(file.toFile(),State.class);
+  } else if(seedDefaults){
+   try(var in=Registry.class.getResourceAsStream("/default-catalog.json")){
+    if(in!=null){
+     State seeded=json.readValue(in,State.class);
+     state=new State(new TreeMap<>(seeded.providers()),new TreeMap<>(seeded.models()),new TreeMap<>(seeded.connections()));
+     persist(state);
+    } else {
+     state=new State(new TreeMap<>(),new TreeMap<>(),new TreeMap<>());
+    }
+   }
+  } else {
+   state=new State(new TreeMap<>(),new TreeMap<>(),new TreeMap<>());
+  }
  }
  synchronized State snapshot(){return new State(Map.copyOf(state.providers()),Map.copyOf(state.models()),Map.copyOf(state.connections()));}
  synchronized Object save(String kind,String id,Object value){
