@@ -61,4 +61,15 @@ class RegistryTests {
   assertThrows(ResponseStatusException.class,()->registry.save("models","bad-gemini",new Registry.Model("Bad","gemini","models/../secret",true)));
  }
 
+ @Test void seedsDefaultCatalogWhenEnabledOnMissingFile()throws Exception{
+  var seededPath=directory.resolve("seeded-registry.json");
+  var seeded=new Registry(new ObjectMapper(),seededPath.toString(),"",true);
+  assertTrue(Files.exists(seededPath));
+  assertTrue(seeded.snapshot().providers().containsKey("ollama"));
+  assertTrue(seeded.snapshot().connections().get("ollama-local").enabled());
+  assertTrue(seeded.snapshot().connections().values().stream()
+      .filter(c -> c.type()!=Registry.Transport.LOCAL)
+      .allMatch(c -> !c.enabled() && !c.approved()));
+ }
+
 }

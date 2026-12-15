@@ -1,0 +1,47 @@
+{
+  "codex-cli": {
+    "name": "Codex CLI",
+    "modelId": "codex-subscription-default",
+    "connectionId": "codex-cli"
+  },
+  "gemini-cli": {
+    "name": "Gemini CLI",
+    "modelId": "gemini-subscription-default",
+    "connectionId": "gemini-cli"
+  },
+  "local-llm": {
+    "name": "Qwen3 8B · Local",
+    "modelId": "qwen3-8b-local",
+    "connectionId": "local-qwen-llamacpp"
+  },
+  "openai-codex": {
+    "name": "OpenAI API",
+    "modelId": "gpt-5-4-mini",
+    "connectionId": "openai-api"
+  },
+  "anthropic-api": {
+    "name": "Anthropic API",
+    "modelId": "claude-haiku-5-5",
+    "connectionId": "anthropic-api"
+  },
+  "hybrid": {
+    "name": "Local → OpenAI",
+    "modelId": "qwen3-8b-local",
+    "connectionId": "hybrid-local-openai"
+  },
+  "google-gemini": {
+    "name": "Gemini API",
+    "modelId": "gemini-3-5-flash-lite",
+    "connectionId": "gemini-api"
+  },
+  "nextai-gateway": {
+    "name": "NextAI varsayılan · Ollama",
+    "modelId": "qwen3-8b-ollama",
+    "connectionId": "ollama-local"
+  },
+  "ollama": {
+    "name": "Ollama · Qwen3 8B",
+    "modelId": "qwen3-8b-ollama",
+    "connectionId": "ollama-local"
+  }
+}

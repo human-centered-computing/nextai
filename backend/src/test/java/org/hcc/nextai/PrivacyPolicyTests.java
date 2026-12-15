@@ -30,4 +30,21 @@ class PrivacyPolicyTests {
   api.saveSettings(jwt,new WorkspaceApi.SettingsUpdate(true,true,1000,100,null));assertTrue(store.snapshot().settings().localMaskingEnabled());
   api.saveSettings(jwt,new WorkspaceApi.SettingsUpdate(true,true,1000,100,false));assertFalse(store.snapshot().settings().localMaskingEnabled());
  }
+
+ @Test void textOnlyRouteDelegatesMaskingToShieldAndDoesNotSendOnShieldFailure() throws Exception {
+  var file=dir.resolve("answer-routes.json");
+  Files.writeString(file,"""
+      {"cloud-text":{"name":"Synthetic external route","modelId":"cloud","connectionId":"cloud"}}
+      """);
+  var shield=new Shield();
+  var routes=new ConsumerRoutes(registry,gateway(shield),json,file.toString());
+  assertTrue(routes.answer("cloud-text","Write to ada@example.invalid").text().contains("Write to ada@example.invalid"));
+  assertEquals(1,calls);
+  assertFalse(outgoing.contains("ada@example.invalid"));
+  assertTrue(outgoing.contains("[NS_PII_ABCDEF123456_0001]"));
+  assertEquals(1,shield.cleared);
+  shield.fail=true;
+  assertThrows(ResponseStatusException.class,()->routes.answer("cloud-text","Write to ada@example.invalid"));
+  assertEquals(1,calls);
+ }
 }

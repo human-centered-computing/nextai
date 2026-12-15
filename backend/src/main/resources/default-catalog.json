@@ -1,0 +1,171 @@
+{
+  "providers": {
+    "local": {
+      "name": "Local · llama.cpp",
+      "type": "LOCAL",
+      "enabled": true
+    },
+    "ollama": {
+      "name": "Ollama",
+      "type": "LOCAL",
+      "enabled": true
+    },
+    "openai": {
+      "name": "OpenAI",
+      "type": "OPENAI",
+      "enabled": true
+    },
+    "gemini": {
+      "name": "Google Gemini",
+      "type": "GEMINI",
+      "enabled": true
+    },
+    "anthropic": {
+      "name": "Anthropic Claude",
+      "type": "ANTHROPIC",
+      "enabled": true
+    }
+  },
+  "models": {
+    "qwen3-8b-local": {
+      "name": "Qwen3 8B · Q4_K_M · Local",
+      "providerId": "local",
+      "remoteId": "Qwen3-8B-Q4_K_M.gguf",
+      "enabled": true
+    },
+    "gpt-5-4-mini": {
+      "name": "GPT-5.4 mini · API anahtarı bekliyor",
+      "providerId": "openai",
+      "remoteId": "gpt-5.4-mini",
+      "enabled": false
+    },
+    "gemini-3-5-flash-lite": {
+      "name": "Gemini 3.5 Flash-Lite · API anahtarı bekliyor",
+      "providerId": "gemini",
+      "remoteId": "gemini-3.5-flash-lite",
+      "enabled": false
+    },
+    "claude-haiku-5-5": {
+      "name": "Claude Haiku 5.5 · API anahtarı bekliyor",
+      "providerId": "anthropic",
+      "remoteId": "claude-haiku-5-5",
+      "enabled": false
+    },
+    "codex-subscription-default": {
+      "name": "Codex CLI · abonelik varsayılan modeli",
+      "providerId": "openai",
+      "remoteId": "default",
+      "enabled": true
+    },
+    "gemini-subscription-default": {
+      "name": "Gemini · Antigravity abonelik varsayılan modeli",
+      "providerId": "gemini",
+      "remoteId": "default",
+      "enabled": true
+    },
+    "qwen3-8b-ollama": {
+      "name": "Qwen3 8B · Q4_K_M · Ollama",
+      "providerId": "ollama",
+      "remoteId": "qwen3-nextai:8b",
+      "enabled": true
+    }
+  },
+  "connections": {
+    "local-qwen-llamacpp": {
+      "name": "Qwen3 8B · yerel llama.cpp",
+      "providerId": "local",
+      "type": "LOCAL",
+      "endpoint": "http://hcc-llama-cpp:8080/v1/chat/completions",
+      "secretRef": "",
+      "enabled": true,
+      "approved": true,
+      "primaryConnectionId": "",
+      "fallbackConnectionId": "",
+      "fallbackModelId": ""
+    },
+    "ollama-local": {
+      "name": "Ollama · Qwen3 8B",
+      "providerId": "ollama",
+      "type": "LOCAL",
+      "endpoint": "http://hcc-ollama:11434/api/chat",
+      "secretRef": "",
+      "enabled": true,
+      "approved": true,
+      "primaryConnectionId": "",
+      "fallbackConnectionId": "",
+      "fallbackModelId": ""
+    },
+    "openai-api": {
+      "name": "OpenAI API · anahtar bekliyor",
+      "providerId": "openai",
+      "type": "API",
+      "endpoint": "https://api.openai.com/v1/chat/completions",
+      "secretRef": "NEXTAI_SECRET_OPENAI",
+      "enabled": false,
+      "approved": false,
+      "primaryConnectionId": "",
+      "fallbackConnectionId": "",
+      "fallbackModelId": ""
+    },
+    "gemini-api": {
+      "name": "Gemini API · anahtar bekliyor",
+      "providerId": "gemini",
+      "type": "API",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+      "secretRef": "NEXTAI_SECRET_GEMINI",
+      "enabled": false,
+      "approved": false,
+      "primaryConnectionId": "",
+      "fallbackConnectionId": "",
+      "fallbackModelId": ""
+    },
+    "anthropic-api": {
+      "name": "Anthropic API · anahtar bekliyor",
+      "providerId": "anthropic",
+      "type": "API",
+      "endpoint": "https://api.anthropic.com/v1/messages",
+      "secretRef": "NEXTAI_SECRET_ANTHROPIC",
+      "enabled": false,
+      "approved": false,
+      "primaryConnectionId": "",
+      "fallbackConnectionId": "",
+      "fallbackModelId": ""
+    },
+    "codex-cli": {
+      "name": "Codex CLI · NextAI",
+      "providerId": "openai",
+      "type": "CODEX_CLI",
+      "endpoint": "",
+      "secretRef": "NEXTAI_SECRET_HOST_CLI",
+      "enabled": false,
+      "approved": false,
+      "primaryConnectionId": "",
+      "fallbackConnectionId": "",
+      "fallbackModelId": ""
+    },
+    "gemini-cli": {
+      "name": "Gemini · Antigravity CLI · abonelik",
+      "providerId": "gemini",
+      "type": "GEMINI_CLI",
+      "endpoint": "",
+      "secretRef": "NEXTAI_SECRET_HOST_CLI",
+      "enabled": false,
+      "approved": false,
+      "primaryConnectionId": "",
+      "fallbackConnectionId": "",
+      "fallbackModelId": ""
+    },
+    "hybrid-local-openai": {
+      "name": "Hybrid · Local → OpenAI · API anahtarı bekliyor",
+      "providerId": "local",
+      "type": "HYBRID",
+      "endpoint": "",
+      "secretRef": "",
+      "enabled": false,
+      "approved": false,
+      "primaryConnectionId": "local-qwen-llamacpp",
+      "fallbackConnectionId": "openai-api",
+      "fallbackModelId": "gpt-5-4-mini"
+    }
+  }
+}
