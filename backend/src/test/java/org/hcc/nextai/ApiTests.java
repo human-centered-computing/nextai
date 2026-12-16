@@ -102,4 +102,19 @@ class ApiTests {
   mvc.perform(post("/api/nextai/agents/analyst/generate").header("Authorization","Bearer "+creator).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Synthetic input\"}")).andExpect(status().isBadRequest());assertEquals(1,calls.get());
  }
 
+ @Test void localInventoryAndReadinessAreReadOnlyAndInstitutionScoped() throws Exception {
+  for(String suffix:List.of("","/connections")){
+   String uri="/api/nextai/discovery"+suffix;
+   mvc.perform(get(uri)).andExpect(status().isUnauthorized());
+   mvc.perform(get(uri).header("Authorization","Bearer "+token("nextlife-web",INSTITUTION,"nextai.create")))
+    .andExpect(status().isForbidden());
+   mvc.perform(get(uri).header("Authorization","Bearer "+token("nextlife-web",UUID.randomUUID().toString(),"nextai.view")))
+    .andExpect(status().isForbidden());
+   mvc.perform(get(uri).header("Authorization","Bearer "+token("nextlife-web",INSTITUTION,"nextai.view")))
+    .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"));
+  }
+  mvc.perform(get("/api/nextai/discovery").header("Authorization","Bearer "+token("nextlife-web",INSTITUTION,"nextai.view")))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.configuredTargets").value(0));
+  assertEquals(0,calls.get());
+ }
 }

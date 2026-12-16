@@ -31,6 +31,12 @@ class NextShieldClient {
   this.token=token == null ? "" : token;
  }
 
+ /** Presence and safe URL shape only; never proof of service reachability. */
+ boolean configured(){
+  try{endpoint("/api/v1/mask");return true;}
+  catch(ResponseStatusException unavailable){return false;}
+ }
+
  Session mask(String prompt) {
   var node=post("/api/v1/mask",Map.of("text",prompt));
   String masked=node.path("masked_text").asText();
