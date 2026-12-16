@@ -26,14 +26,49 @@ class Registry {
  private final Path file;
  private final ObjectMapper json;
  private final Set<String> localEndpoints;
- Registry(ObjectMapper json,String path)throws Exception{this(json,path,"");}
+ private final State packagedDefaults;
+ private final java.util.function.Function<String,String> environment;
+ Registry(ObjectMapper json,String path)throws Exception{this(json,path,"",false);}
+ Registry(ObjectMapper json,String path,String localEndpoints)throws Exception{this(json,path,localEndpoints,false);}
  @org.springframework.beans.factory.annotation.Autowired
- Registry(ObjectMapper json, @Value("${nextai.registry.path:.runtime/registry.json}") String path, @Value("${nextai.local.endpoints:}") String localEndpoints) throws Exception {
-  this.localEndpoints=new HashSet<>(Arrays.asList(localEndpoints.split(",")));
-  this.json=json; file=Path.of(path).toAbsolutePath();
-  state=Files.exists(file)?json.readValue(file.toFile(),State.class):new State(new TreeMap<>(),new TreeMap<>(),new TreeMap<>());
+ Registry(ObjectMapper json, @Value("${nextai.registry.path:.runtime/registry.json}") String path, @Value("${nextai.local.endpoints:}") String localEndpoints, @Value("${nextai.registry.seed-defaults:false}") boolean seedDefaults) throws Exception {
+  this(json,path,localEndpoints,seedDefaults,System::getenv);
  }
- synchronized State snapshot(){return new State(Map.copyOf(state.providers()),Map.copyOf(state.models()),Map.copyOf(state.connections()));}
+ Registry(ObjectMapper json,String path,String localEndpoints,boolean seedDefaults,
+          java.util.function.Function<String,String> environment)throws Exception {
+  this.localEndpoints=new HashSet<>(Arrays.asList(localEndpoints.split(",")));
+  this.environment=environment;
+  this.json=json;file=Path.of(path).toAbsolutePath();
+  if(seedDefaults){
+   try(var in=Registry.class.getResourceAsStream("/default-catalog.json")){
+    if(in==null)throw new IllegalStateException("default_catalog_missing");
+    packagedDefaults=json.readValue(in,State.class);
+   }
+  }else packagedDefaults=new State(Map.of(),Map.of(),Map.of());
+  if(Files.exists(file)) state=json.readValue(file.toFile(),State.class);
+  else{
+   state=new State(new TreeMap<>(packagedDefaults.providers()),new TreeMap<>(packagedDefaults.models()),
+                   new TreeMap<>(packagedDefaults.connections()));
+   if(seedDefaults)persist(state);
+  }
+ }
+ synchronized State snapshot(){
+  var connections=new TreeMap<>(state.connections());
+  packagedDefaults.connections().forEach((id,defaults)->{
+   // Only unedited shipped definitions receive managed defaults. Never override an operator's changed record.
+   if(!defaults.equals(connections.get(id)))return;
+   boolean configured=switch(defaults.type()){
+    case LOCAL -> localEndpoints.contains(defaults.endpoint());
+    case API -> present(environment.apply(defaults.secretRef()));
+    default -> false; // Workers and hybrids require an explicit operator setup.
+   };
+   if(configured)connections.put(id,new Connection(defaults.name(),defaults.providerId(),defaults.type(),
+    defaults.endpoint(),defaults.secretRef(),true,true,defaults.primaryConnectionId(),
+    defaults.fallbackConnectionId(),defaults.fallbackModelId()));
+  });
+  return new State(Map.copyOf(state.providers()),Map.copyOf(state.models()),Map.copyOf(connections));
+ }
+ private static boolean present(String value){return value!=null&&!value.isBlank();}
  synchronized Object save(String kind,String id,Object value){
   if(!id.matches("[a-z0-9][a-z0-9-]{0,63}"))throw bad("invalid_id");
   var p=new TreeMap<>(state.providers());var m=new TreeMap<>(state.models());var c=new TreeMap<>(state.connections());

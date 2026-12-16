@@ -61,4 +61,31 @@ class RegistryTests {
   assertThrows(ResponseStatusException.class,()->registry.save("models","bad-gemini",new Registry.Model("Bad","gemini","models/../secret",true)));
  }
 
+ @Test void seedsDefaultCatalogWhenEnabledOnMissingFile()throws Exception{
+  var seededPath=directory.resolve("seeded-registry.json");
+  var seeded=new Registry(new ObjectMapper(),seededPath.toString(),"",true);
+  assertTrue(Files.exists(seededPath));
+  assertTrue(seeded.snapshot().providers().containsKey("ollama"));
+  assertFalse(seeded.snapshot().connections().get("ollama-local").enabled());
+  assertEquals(8,seeded.snapshot().connections().size());
+  assertFalse(seeded.snapshot().connections().get("openai-api").enabled());
+ }
+
+ @Test void seededApisOnlyAppearConfiguredWithTheirKeyAndKeepOperatorChanges()throws Exception{
+  var path=directory.resolve("managed.json");
+  var allow="http://hcc-ollama:11434/api/chat";
+  var seeded=new Registry(new ObjectMapper(),path.toString(),allow,true,
+    name -> name.equals("NEXTAI_SECRET_GEMINI") ? "synthetic-not-used" : null);
+  assertTrue(seeded.snapshot().connections().get("gemini-api").enabled());
+  assertFalse(seeded.snapshot().connections().get("openai-api").enabled());
+  assertTrue(seeded.snapshot().connections().get("ollama-local").enabled());
+  assertFalse(seeded.snapshot().connections().get("gemini-cli").enabled());
+  var restart=new Registry(new ObjectMapper(),path.toString(),"",true,name -> null);
+  assertFalse(restart.snapshot().connections().get("gemini-api").enabled());
+  var old=restart.snapshot().connections().get("gemini-api");
+  restart.save("connections","gemini-api",new Registry.Connection("Operator-disabled Gemini",old.providerId(),
+   old.type(),old.endpoint(),old.secretRef(),false,false,"","",""));
+  var changedRestart=new Registry(new ObjectMapper(),path.toString(),"",true,name -> "synthetic-not-used");
+  assertFalse(changedRestart.snapshot().connections().get("gemini-api").enabled());
+ }
 }
