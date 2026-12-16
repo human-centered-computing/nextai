@@ -125,3 +125,20 @@ The packaged local connections only become available when the operator allows
 their exact service endpoints in `NEXTAI_LOCAL_ENDPOINTS`. CLI and hybrid entries
 remain off until an operator configures and approves them. A catalog entry is not
 a provider-health assertion. Set `NEXTAI_SEED_DEFAULTS=false` for a blank registry.
+
+### Read-only local provider discovery
+
+Discovery is off by default. Operators may set `NEXTAI_DISCOVERY_ENABLED=true`
+with the existing `NEXTAI_LOCAL_ENDPOINTS` allowlist to query metadata from the
+supported local Ollama or llama.cpp services. The service accepts no arbitrary
+inventory URL, redirects, or proxy; it bounds metadata responses and records
+model IDs and observation times, not prompts, completions, credentials, or
+approval. `GET /api/nextai/discovery` and
+`GET /api/nextai/discovery/connections` require institutional NextAI view access.
+A connection marked `NEEDS_SYNTHETIC_TEST` is configured, not verified.
+This change does not turn on a provider or auto-approve a desktop connection.
+
+The desktop subscription `/v1/execute` transport accepts only an explicit port
+and expected local hostname/path. The bridge must separately authenticate the
+caller; inventory/configuration output is not evidence of subscription sign-in
+or model identity. No deployment settings are changed by this feature.

@@ -16,6 +16,8 @@ class ModelAdapters {
  private final ObjectMapper json;
  private final Map<Registry.Transport,Adapter> adapters;
  private final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).followRedirects(HttpClient.Redirect.NEVER).build();
+ private final HttpClient desktopHttp=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3))
+  .followRedirects(HttpClient.Redirect.NEVER).proxy(ProxySelector.of(null)).build();
  private final String codexWorker,geminiWorker;
  ModelAdapters(ObjectMapper json,@Value("${nextai.workers.codex:}") String codex,@Value("${nextai.workers.gemini:}") String gemini){
   this.json=json;codexWorker=codex;geminiWorker=gemini;
@@ -54,16 +56,20 @@ class ModelAdapters {
   var uri=URI.create(endpoint);
   if(!"http".equals(uri.getScheme())||!Set.of("localhost","127.0.0.1","[::1]","host.docker.internal").contains(uri.getHost())||uri.getUserInfo()!=null||uri.getQuery()!=null||uri.getFragment()!=null)throw unavailable();
   if(uri.getPath().equals("/v1/execute")){
+   if(!DesktopCliBridgeValidator.isDesktopCliConfigured(endpoint,true))throw unavailable();
    if(!m.remoteId().equals("default"))throw unavailable(); // Existing subscription bridge selects its account default model.
    String role=purpose.endsWith("_assist")?purpose.substring(0,purpose.length()-7).toUpperCase(java.util.Locale.ROOT):"ANALYST";
    if(!Set.of("ORCHESTRATOR","ANALYST","HUMAN_CENTERED_TRANSFORMATION_ARCHITECT","ARCHITECT","UX_UI_DESIGNER","DEVELOPER","OPEN_SOURCE_SPECIALIST","TEST_SPECIALIST","SECURITY_SPECIALIST","AUDITOR","DEVOPS").contains(role))role="ANALYST";
-   return bounded(send(endpoint,Map.of("providerId",c.type()==Registry.Transport.CODEX_CLI?"codex-cli":"gemini-cli","role",role,"prompt",prompt,"timeoutSeconds",150),Map.of("Authorization","Bearer "+secret(c))).path("output").asText());
+   return bounded(send(endpoint,Map.of("providerId",c.type()==Registry.Transport.CODEX_CLI?"codex-cli":"gemini-cli","role",role,"prompt",prompt,"timeoutSeconds",150),Map.of("Authorization","Bearer "+secret(c)),desktopHttp).path("output").asText());
   }
   return bounded(send(endpoint,Map.of("protocol","nextai.cli.v1","model",m.remoteId(),"prompt",prompt,"maxOutputTokens",limit,"toolsAllowed",false),Map.of("Authorization","Bearer "+secret(c))).path("text").asText());
  }
  private JsonNode send(String endpoint,Object body,Map<String,String> headers)throws Exception{
+  return send(endpoint,body,headers,http);
+ }
+ private JsonNode send(String endpoint,Object body,Map<String,String> headers,HttpClient client)throws Exception{
   var b=HttpRequest.newBuilder(URI.create(endpoint)).timeout(Duration.ofSeconds(175)).header("Content-Type","application/json");headers.forEach(b::header);
-  var pending=http.sendAsync(b.POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build(),ignored -> new BoundedBody());
+  var pending=client.sendAsync(b.POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build(),ignored -> new BoundedBody());
   try {
    var response=pending.get(175,java.util.concurrent.TimeUnit.SECONDS);
    if(response.statusCode()!=200)throw unavailable();return json.readTree(response.body());
