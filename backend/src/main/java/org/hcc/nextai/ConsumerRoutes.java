@@ -18,9 +18,20 @@ class ConsumerRoutes {
  private final Map<String,Route> routes;
  private final Registry registry;
  private final GatewayService gateway;
- ConsumerRoutes(Registry registry,GatewayService gateway,ObjectMapper json,@Value("${nextai.routes.path:}") String path)throws Exception{
+ ConsumerRoutes(Registry registry,GatewayService gateway,ObjectMapper json,String path)throws Exception{this(registry,gateway,json,path,false);}
+ @org.springframework.beans.factory.annotation.Autowired
+ ConsumerRoutes(Registry registry,GatewayService gateway,ObjectMapper json,@Value("${nextai.routes.path:}") String path,@Value("${nextai.routes.seed-defaults:false}") boolean seedDefaults)throws Exception{
   this.registry=registry;this.gateway=gateway;
-  routes=path.isBlank()?Map.of():Collections.unmodifiableMap(json.readValue(Path.of(path).toFile(),json.getTypeFactory().constructMapType(TreeMap.class,String.class,Route.class)));
+  var mapType=json.getTypeFactory().constructMapType(TreeMap.class,String.class,Route.class);
+  if(!path.isBlank()){
+   routes=Collections.unmodifiableMap(json.readValue(Path.of(path).toFile(),mapType));
+  } else if(seedDefaults){
+   try(var in=ConsumerRoutes.class.getResourceAsStream("/default-routes.json")){
+    routes=in==null?Map.of():Collections.unmodifiableMap(json.readValue(in,mapType));
+   }
+  } else {
+   routes=Map.of();
+  }
  }
  List<Map<String,Object>> catalog(){var state=registry.snapshot();var result=new ArrayList<Map<String,Object>>();
   routes.forEach((id,r)->{var c=state.connections().get(r.connectionId());var m=state.models().get(r.modelId());var p=m==null?null:state.providers().get(m.providerId());

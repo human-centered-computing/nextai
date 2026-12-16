@@ -108,3 +108,20 @@ NextLife exposes this module at `/nextshield`, through its shared shell and four
 ## API documentation portal and privacy policy
 
 Module API and guide snapshots are available at `/nextdeveloper/<module-id>`, for example `/nextdeveloper/nextai`; `/nextdeveloper/docs` lists all institution modules. NextRoadmap links each module to its documents. The portal shows committed source revisions, original-language fallback, local downloads and an explicit notice when no API contract is published. It does not execute examples or grant API permissions. NextAI external masking is mandatory; institution-local masking is a management setting. Pause, external access and size controls also govern legacy assistance. See [API usage](https://github.com/human-centered-computing/nextai/blob/main/docs/API-USAGE.md).
+
+
+### Built-in connection definitions
+
+On a fresh registry, NextAI seeds OpenAI API, Google Gemini API, Anthropic Claude API,
+Ollama, llama.cpp, Codex CLI, Gemini CLI, and a hybrid example. Existing registries
+and explicitly configured route files are not overwritten. The environment values
+`NEXTAI_SECRET_OPENAI`, `NEXTAI_SECRET_GEMINI`, and `NEXTAI_SECRET_ANTHROPIC` are
+the only provider-specific credentials needed for the built-in API definitions.
+They are never written to the registry. Keep institution-level external access
+and privacy controls enabled as required; credential availability alone does
+not authorize data to leave NextLife.
+
+The packaged local connections only become available when the operator allows
+their exact service endpoints in `NEXTAI_LOCAL_ENDPOINTS`. CLI and hybrid entries
+remain off until an operator configures and approves them. A catalog entry is not
+a provider-health assertion. Set `NEXTAI_SEED_DEFAULTS=false` for a blank registry.
