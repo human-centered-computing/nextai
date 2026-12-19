@@ -18,26 +18,42 @@ import org.springframework.http.HttpStatus;
  */
 @Component
 class NextShieldClient {
- record Session(String id, String key, String maskedText) {}
+ record Session(String id, String key, String maskedText, JavaShieldTransport.Session javaSession) {
+  Session(String id, String key, String maskedText){this(id,key,maskedText,null);}
+ }
  private final ObjectMapper json;
  private final String baseUrl, token;
+ private final StrictShield strictShield;
  private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3))
         .followRedirects(HttpClient.Redirect.NEVER).build();
 
+ NextShieldClient(ObjectMapper json, String baseUrl, String token) {
+  this(json, baseUrl, token, null);
+ }
+ @org.springframework.beans.factory.annotation.Autowired
  NextShieldClient(ObjectMapper json,
                   @Value("${nextai.shield.url:}") String baseUrl,
-                  @Value("${nextai.shield.token:}") String token) {
+                  @Value("${nextai.shield.token:}") String token,
+                  StrictShield strictShield) {
   this.json=json; this.baseUrl=baseUrl == null ? "" : baseUrl.replaceAll("/+$","");
   this.token=token == null ? "" : token;
+  this.strictShield=strictShield;
  }
 
- /** Presence and safe URL shape only; never proof of service reachability. */
- boolean configured(){
+ private boolean legacyConfigured(){
   try{endpoint("/api/v1/mask");return true;}
   catch(ResponseStatusException unavailable){return false;}
  }
 
+ boolean configured(){
+  return legacyConfigured() || (strictShield!=null && strictShield.available());
+ }
+
  Session mask(String prompt) {
+  if(!legacyConfigured() && strictShield!=null && strictShield.available()){
+   var js=strictShield.mask(prompt);
+   return new Session("java-mtls","",js.maskedText(),js);
+  }
   var node=post("/api/v1/mask",Map.of("text",prompt));
   String masked=node.path("masked_text").asText();
   String id=node.path("session_id").asText();
@@ -48,6 +64,10 @@ class NextShieldClient {
  }
 
  String restore(Session s,String maskedResponse) {
+  if(s.javaSession()!=null){
+   if(strictShield==null)throw unavailable();
+   return strictShield.restore(s.javaSession(),maskedResponse);
+  }
   var node=post("/api/v1/restore",Map.of("text",maskedResponse,"session_id",s.id(),"restore_key",s.key()));
   if(!node.has("text")||!node.path("unresolved_tokens").isArray()||node.path("unresolved_tokens").size()!=0)
    throw unavailable();
@@ -57,6 +77,7 @@ class NextShieldClient {
  }
 
  void clear(Session s) {
+  if(s.javaSession()!=null)return;
   try {
    var req=HttpRequest.newBuilder(endpoint("/api/v1/sessions/"+s.id())).timeout(Duration.ofSeconds(5))
        .header("Authorization","Bearer "+token).header("X-NextShield-Session-Key",s.key())

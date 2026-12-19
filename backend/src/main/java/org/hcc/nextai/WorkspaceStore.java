@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
-/** Single-writer institutional workspace; never stores prompts, responses, subjects or secrets. */
+/** Single-writer institutional workspace; never stores prompts, responses or secrets; explicit agent grants store only identity references. */
 @Service
 class WorkspaceStore {
  record Settings(boolean generationEnabled, boolean externalEnabled,
@@ -23,7 +23,33 @@ class WorkspaceStore {
  record Agent(@NotBlank @Size(max=100) String name, @NotBlank @Size(max=2000) String instructions,
               @NotBlank @Pattern(regexp="[a-z0-9][a-z0-9-]{0,63}") String routeId,
               @NotNull @Pattern(regexp="PUBLIC|INTERNAL|CONFIDENTIAL") String dataClassification,
-              @Min(1) @Max(8192) int maxOutputTokens, boolean enabled) {}
+              @Min(1) @Max(8192) int maxOutputTokens, boolean enabled,
+              @Size(max=5) List<@NotBlank @Pattern(regexp="[a-z0-9][a-z0-9-]{0,63}") String> fallbackRouteIds, @Size(max=320) String description,
+              @Size(max=100) List<@Pattern(regexp="[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}") String> allowedSubjects,
+              @Size(max=100) List<@Pattern(regexp="/[^/\\p{Cntrl}]+(?:/[^/\\p{Cntrl}]+)*") @Size(max=255) String> allowedGroups) {
+  Agent {
+   allowedSubjects=clean(allowedSubjects);allowedGroups=clean(allowedGroups);
+   description=description==null?"":description.strip();
+   if(fallbackRouteIds==null||fallbackRouteIds.isEmpty()) fallbackRouteIds=List.of();
+   else {
+    var clean=new LinkedHashSet<String>();
+    for(String id:fallbackRouteIds){if(id!=null&&!id.isBlank()&&!id.equals(routeId))clean.add(id);}
+    fallbackRouteIds=List.copyOf(clean);
+   }
+  }
+  private static List<String> clean(List<String> entries){
+   return entries==null?List.of():entries.stream().map(v->v==null?"":v.strip()).distinct().toList();
+  }
+  Agent(String name,String instructions,String routeId,String dataClassification,int maxOutputTokens,boolean enabled,List<String> fallbackRouteIds,String description){
+   this(name,instructions,routeId,dataClassification,maxOutputTokens,enabled,fallbackRouteIds,description,List.of(),List.of());
+  }
+  Agent(String name,String instructions,String routeId,String dataClassification,int maxOutputTokens,boolean enabled,List<String> fallbackRouteIds){
+   this(name,instructions,routeId,dataClassification,maxOutputTokens,enabled,fallbackRouteIds,"");
+  }
+  Agent(String name,String instructions,String routeId,String dataClassification,int maxOutputTokens,boolean enabled){
+   this(name,instructions,routeId,dataClassification,maxOutputTokens,enabled,List.of(),"");
+  }
+ }
  record Event(String requestId,String checkedAt,String module,String modelId,String connectionId,
               boolean success,boolean fallbackUsed,long latencyMs,int inputCharacters,int outputCharacters,String code) {}
  record Usage(long requests,long successes,long failures,long latencyMs,long inputCharacters,long outputCharacters,

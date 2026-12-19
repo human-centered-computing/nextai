@@ -30,5 +30,8 @@ class ConsumerRouteTests {
   var adapters=new ModelAdapters(json,"","");
   var routes=new ConsumerRoutes(registry,new GatewayService(registry,adapters),json,"",true);
   assertTrue(routes.catalog().stream().anyMatch(r->"nextai-gateway".equals(r.get("id"))&&"ollama-local".equals(r.get("connectionId"))&&Boolean.TRUE.equals(r.get("enabled"))));
+  assertTrue(routes.catalog().stream().anyMatch(r->"ollama-public".equals(r.get("id"))&&Boolean.TRUE.equals(r.get("local"))&&Boolean.TRUE.equals(r.get("publicOnly"))&&"PUBLIC".equals(r.get("classification"))));
+  registry.save("models","custom-ollama",new Registry.Model("Custom Qwen 14B","ollama","qwen3:14b",true));
+  assertTrue(routes.catalog().stream().anyMatch(r->"custom-ollama".equals(r.get("id"))&&"custom-ollama".equals(r.get("modelId"))&&Boolean.TRUE.equals(r.get("enabled"))&&Boolean.TRUE.equals(r.get("local"))));
  }
 }

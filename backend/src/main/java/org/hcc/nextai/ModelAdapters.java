@@ -16,8 +16,8 @@ class ModelAdapters {
  private final ObjectMapper json;
  private final Map<Registry.Transport,Adapter> adapters;
  private final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).followRedirects(HttpClient.Redirect.NEVER).build();
- private final HttpClient desktopHttp=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3))
-  .followRedirects(HttpClient.Redirect.NEVER).proxy(ProxySelector.of(null)).build();
+ private final HttpClient strictLargeHttp=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3))
+     .followRedirects(HttpClient.Redirect.NEVER).proxy(ProxySelector.of(null)).build();
  private final String codexWorker,geminiWorker;
  ModelAdapters(ObjectMapper json,@Value("${nextai.workers.codex:}") String codex,@Value("${nextai.workers.gemini:}") String gemini){
   this.json=json;codexWorker=codex;geminiWorker=gemini;
@@ -26,26 +26,59 @@ class ModelAdapters {
  String generate(Registry.Provider p,Registry.Model m,Registry.Connection c,String prompt,int maxTokens){return generate(p,m,c,prompt,maxTokens,"technical_review");}
  String generate(Registry.Provider p,Registry.Model m,Registry.Connection c,String prompt,int maxTokens,String purpose){
   if(c.type()==Registry.Transport.CODEX_CLI||c.type()==Registry.Transport.GEMINI_CLI){try{return worker(p,m,c,prompt,maxTokens,purpose);}catch(InterruptedException e){Thread.currentThread().interrupt();throw unavailable();}catch(Exception e){throw unavailable();}}
-  try{return adapters.get(c.type()).generate(p,m,c,prompt,maxTokens);}catch(InterruptedException e){Thread.currentThread().interrupt();throw unavailable();}catch(Exception e){throw unavailable();}
+  try{return c.type()==Registry.Transport.LOCAL&&"synthetic_integer_check".equals(purpose)?api(p,m,c,prompt,maxTokens,true):adapters.get(c.type()).generate(p,m,c,prompt,maxTokens);}catch(InterruptedException e){Thread.currentThread().interrupt();throw unavailable();}catch(Exception e){throw unavailable();}
  }
  String secret(Registry.Connection c){if(c.secretRef()==null||c.secretRef().isBlank())throw unavailable();String value=System.getenv(c.secretRef());if(value==null||value.isBlank())throw unavailable();return value;}
- private String api(Registry.Provider p,Registry.Model m,Registry.Connection c,String prompt,int limit)throws Exception{
+ private String api(Registry.Provider p,Registry.Model m,Registry.Connection c,String prompt,int limit)throws Exception{return api(p,m,c,prompt,limit,false);}
+ private String api(Registry.Provider p,Registry.Model m,Registry.Connection c,String prompt,int limit,boolean deterministic)throws Exception{
   String endpoint=c.endpoint();Map<String,Object> body;var message=List.of(Map.of("role","user","content",prompt));
   var headers=new HashMap<String,String>();
+  boolean strictLarge=Registry.STRICT_LARGE_ENDPOINT.equals(endpoint);
+  if(strictLarge&&(p.type()!=Registry.ProviderType.LOCAL||c.type()!=Registry.Transport.LOCAL
+      ||!Registry.STRICT_LARGE_REMOTE.equals(m.remoteId())||!strictLargeIdentityReady()))throw unavailable();
   switch(p.type()){
    case OPENAI->{body=Map.of("model",m.remoteId(),"max_completion_tokens",limit,"messages",message);headers.put("Authorization","Bearer "+secret(c));}
    case ANTHROPIC->{body=Map.of("model",m.remoteId(),"max_tokens",limit,"messages",message);headers.put("x-api-key",secret(c));headers.put("anthropic-version","2023-06-01");}
    case GEMINI->{endpoint+="/models/"+m.remoteId()+":generateContent";body=Map.of("contents",List.of(Map.of("parts",List.of(Map.of("text",prompt)))),"generationConfig",Map.of("maxOutputTokens",limit));headers.put("x-goog-api-key",secret(c));}
-   case LOCAL->{if(endpoint.endsWith("/v1/chat/completions"))body=Map.of("model",m.remoteId(),"stream",false,"messages",message,"max_tokens",limit,"chat_template_kwargs",Map.of("enable_thinking",false));else {var localBody=new HashMap<String,Object>();localBody.put("model",m.remoteId());localBody.put("stream",false);localBody.put("messages",message);localBody.put("options",Map.of("num_predict",limit));if(m.remoteId().toLowerCase(Locale.ROOT).startsWith("qwen3"))localBody.put("think",false);body=localBody;}}
+   case LOCAL->{if(endpoint.endsWith("/v1/chat/completions")){
+    var localBody=new HashMap<String,Object>(Map.of("model",m.remoteId(),"stream",false,"messages",message,"max_tokens",limit,"chat_template_kwargs",Map.of("enable_thinking",false)));
+    if(deterministic)localBody.put("temperature",0);
+    body=localBody;
+   }else {var localBody=new HashMap<String,Object>();localBody.put("model",m.remoteId());localBody.put("stream",false);localBody.put("messages",message);localBody.put("options",Map.of("num_predict",limit));if(m.remoteId().toLowerCase(Locale.ROOT).startsWith("qwen3"))localBody.put("think",false);body=localBody;}}
    default->throw unavailable();
   }
-  var node=send(endpoint,body,headers);
+  var node=strictLarge?send(endpoint,body,headers,strictLargeHttp):send(endpoint,body,headers);
+  if(strictLarge&&!strictLargeCompletionMatches(node))throw unavailable();
   String result=switch(p.type()){
    case OPENAI->node.path("choices").path(0).path("message").path("content").asText();
    case ANTHROPIC->join(node.path("content"),"text");
    case GEMINI->join(node.path("candidates").path(0).path("content").path("parts"),"text");
    case LOCAL->c.endpoint().endsWith("/v1/chat/completions")?node.path("choices").path(0).path("message").path("content").asText():node.path("message").path("content").asText();
   };return bounded(result);
+ }
+ boolean strictLargeIdentityReady(){
+  try{
+   var req=HttpRequest.newBuilder(URI.create(Registry.STRICT_LARGE_MODELS_ENDPOINT))
+       .timeout(Duration.ofSeconds(4)).GET().build();
+   var pending=strictLargeHttp.sendAsync(req,ignored->new BoundedBody());
+   try{
+    var result=pending.get(4,java.util.concurrent.TimeUnit.SECONDS);
+    return result.statusCode()==200&&strictLargeManifestMatches(json.readTree(result.body()));
+   }finally{pending.cancel(true);}
+  }catch(InterruptedException stopped){Thread.currentThread().interrupt();return false;}
+  catch(Exception unavailable){return false;}
+ }
+ static boolean strictLargeManifestMatches(JsonNode payload){
+  var entries=payload.path("data");
+  if(!entries.isArray()||entries.size()!=1)return false;
+  var entry=entries.get(0);
+  var count=entry.path("meta").path("n_params");
+  return Registry.STRICT_LARGE_REMOTE.equals(entry.path("id").asText(""))
+      &&"llamacpp".equals(entry.path("owned_by").asText(""))
+      &&count.isIntegralNumber()&&count.canConvertToLong()&&count.asLong()>=7_000_000_000L&&count.asLong()<9_000_000_000L;
+ }
+ static boolean strictLargeCompletionMatches(JsonNode payload){
+  return Registry.STRICT_LARGE_REMOTE.equals(payload.path("model").asText(""));
  }
  private static String join(JsonNode parts,String key){var out=new StringBuilder();parts.forEach(p->out.append(p.path(key).asText()));return out.toString();}
  /** CLI execution is delegated to an operator-installed isolated worker, never a shell in the API process. */
@@ -57,10 +90,14 @@ class ModelAdapters {
   if(!"http".equals(uri.getScheme())||!Set.of("localhost","127.0.0.1","[::1]","host.docker.internal").contains(uri.getHost())||uri.getUserInfo()!=null||uri.getQuery()!=null||uri.getFragment()!=null)throw unavailable();
   if(uri.getPath().equals("/v1/execute")){
    if(!DesktopCliBridgeValidator.isDesktopCliConfigured(endpoint,true))throw unavailable();
-   if(!m.remoteId().equals("default"))throw unavailable(); // Existing subscription bridge selects its account default model.
+   boolean defaultModel=m.remoteId().equals("default");
+   boolean scopedCliModel=m.remoteId().matches("(codex|agy|gcli|hostlocal)\\.[A-Za-z0-9._-]{1,130}");
+   if(!defaultModel&&!scopedCliModel)throw unavailable();
    String role=purpose.endsWith("_assist")?purpose.substring(0,purpose.length()-7).toUpperCase(java.util.Locale.ROOT):"ANALYST";
    if(!Set.of("ORCHESTRATOR","ANALYST","HUMAN_CENTERED_TRANSFORMATION_ARCHITECT","ARCHITECT","UX_UI_DESIGNER","DEVELOPER","OPEN_SOURCE_SPECIALIST","TEST_SPECIALIST","SECURITY_SPECIALIST","AUDITOR","DEVOPS").contains(role))role="ANALYST";
-   return bounded(send(endpoint,Map.of("providerId",c.type()==Registry.Transport.CODEX_CLI?"codex-cli":"gemini-cli","role",role,"prompt",prompt,"timeoutSeconds",150),Map.of("Authorization","Bearer "+secret(c)),desktopHttp).path("output").asText());
+   var payload=new HashMap<String,Object>(Map.of("providerId",c.type()==Registry.Transport.CODEX_CLI?"codex-cli":"gemini-cli","role",role,"prompt",prompt,"timeoutSeconds",150));
+   if(scopedCliModel)payload.put("model",m.remoteId());
+   return bounded(send(endpoint,payload,Map.of("Authorization","Bearer "+secret(c))).path("output").asText());
   }
   return bounded(send(endpoint,Map.of("protocol","nextai.cli.v1","model",m.remoteId(),"prompt",prompt,"maxOutputTokens",limit,"toolsAllowed",false),Map.of("Authorization","Bearer "+secret(c))).path("text").asText());
  }
