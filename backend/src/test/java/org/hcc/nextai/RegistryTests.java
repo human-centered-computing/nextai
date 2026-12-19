@@ -88,4 +88,79 @@ class RegistryTests {
   var changedRestart=new Registry(new ObjectMapper(),path.toString(),"",true,name -> "synthetic-not-used");
   assertFalse(changedRestart.snapshot().connections().get("gemini-api").enabled());
  }
+
+ @Test void detectsAnExplicitSubscriptionBridgeWithoutVendorApiKeys()throws Exception{
+  var file=directory.resolve("subscription.json");
+  java.util.function.Function<String,String> token=k->k.equals("NEXTAI_SECRET_HOST_CLI")?"synthetic-token":null;
+  var enabled=new Registry(new ObjectMapper(),file.toString(),"",true,token,"","http://127.0.0.1:8217/v1/execute");
+  assertTrue(enabled.snapshot().connections().get("gemini-cli").enabled());
+  assertFalse(enabled.snapshot().connections().get("codex-cli").enabled());
+  assertFalse(enabled.snapshot().connections().get("gemini-api").enabled());
+  var restart=new Registry(new ObjectMapper(),file.toString(),"",true,k->null,"","http://127.0.0.1:8217/v1/execute");
+  assertFalse(restart.snapshot().connections().get("gemini-cli").enabled());
+ }
+ @Test void optInPublicOllamaDoesNotEnableOlderRoutesOrSendProtectedData()throws Exception{
+  var path=directory.resolve("public-pilot.json").toString();
+  var disabled=new Registry(new ObjectMapper(),path,"",true);
+  assertFalse(disabled.snapshot().connections().containsKey(Registry.PUBLIC_LOCAL_ID));
+  var allowed=new Registry(new ObjectMapper(),path,Registry.PUBLIC_LOCAL_ENDPOINT,true);
+  assertTrue(allowed.snapshot().connections().get(Registry.PUBLIC_LOCAL_ID).enabled());
+  assertFalse(allowed.snapshot().connections().get("ollama-local").enabled());
+  assertFalse(allowed.snapshot().connections().get("openai-api").enabled());
+  assertEquals("qwen3:0.6b",allowed.snapshot().models().get(Registry.PUBLIC_LOCAL_MODEL).remoteId());
+  var pilot=new GatewayService(allowed,adapters);
+  for(String c:List.of("INTERNAL","CONFIDENTIAL","RESTRICTED")){
+   assertThrows(ResponseStatusException.class,()->pilot.generate(new GatewayService.Request(
+    "NextDeveloper","synthetic",c,Registry.PUBLIC_LOCAL_MODEL,Registry.PUBLIC_LOCAL_ID,"7 + 5",32)));
+  }
+  assertEquals(0,adapters.calls);
+  assertEquals("Synthetic draft",pilot.generate(new GatewayService.Request(
+    "NextDeveloper","synthetic","PUBLIC",Registry.PUBLIC_LOCAL_MODEL,Registry.PUBLIC_LOCAL_ID,"7 + 5",32)).text());
+  assertEquals(1,adapters.calls);
+ }
+ @Test void optInPublicLlamaRejectsInstitutionalDataBeforeAdapter()throws Exception{
+  var configured=new Registry(new ObjectMapper(),directory.resolve("llama-public.json").toString(),Registry.PUBLIC_LLAMA_ENDPOINT,true);
+  assertTrue(configured.snapshot().connections().get(Registry.PUBLIC_LLAMA_ID).enabled());
+  var pilot=new GatewayService(configured,adapters);
+  assertThrows(ResponseStatusException.class,()->pilot.generate(new GatewayService.Request(
+   "NextDeveloper","synthetic","INTERNAL",Registry.PUBLIC_LLAMA_MODEL,Registry.PUBLIC_LLAMA_ID,"7 + 5",32)));
+  assertEquals(0,adapters.calls);
+  assertEquals("Synthetic draft",pilot.generate(new GatewayService.Request(
+   "NextDeveloper","synthetic","PUBLIC",Registry.PUBLIC_LLAMA_MODEL,Registry.PUBLIC_LLAMA_ID,"7 + 5",32)).text());
+  assertEquals(1,adapters.calls);
+ }
+ @Test void syntheticArithmeticTakesActualDigitsAndDoesNotReplaceWrongAnswer()throws Exception{
+  var cfg=new Registry(new ObjectMapper(),directory.resolve("arithmetic.json").toString(),Registry.PUBLIC_LLAMA_ENDPOINT,true);
+  var model=new ModelAdapters(new ObjectMapper(),"",""){
+   @Override String generate(Registry.Provider p,Registry.Model m,Registry.Connection c,String prompt,int max,String purpose){
+    assertEquals("7 + 5 = ",prompt);assertEquals("synthetic_integer_check",purpose);
+    return "7 + 5 = 57";
+   }
+  };
+  var result=new GatewayService(cfg,model).generate(new GatewayService.Request(
+   "NextDeveloper","User-triggered synthetic provider test","PUBLIC",Registry.PUBLIC_LLAMA_MODEL,Registry.PUBLIC_LLAMA_ID,"7 + 5 sonucunu rakam olarak yaz",32));
+  assertEquals("57",result.text());
+ }
+ @Test void dedicatedConfidentialRouteRequiresStrictMaskBeforeAdapterAndStrictRestore()throws Exception{
+  var cfg=new Registry(new ObjectMapper(),directory.resolve("strict-pilot.json").toString(),Registry.PUBLIC_LLAMA_ENDPOINT,true);
+  var calls=new java.util.concurrent.atomic.AtomicInteger();
+  var local=new ModelAdapters(new ObjectMapper(),"",""){
+   @Override String generate(Registry.Provider p,Registry.Model m,Registry.Connection c,String prompt,int max,String purpose){
+    calls.incrementAndGet();assertTrue(prompt.contains("[fixture-mask]"));assertFalse(prompt.contains("ada@example.invalid"));return "processed [fixture-mask]";
+   }
+  };
+  var fixture=new StrictShield((JavaShieldTransport)null){
+   @Override synchronized boolean available(){return true;}
+   @Override JavaShieldTransport.Session mask(String original){return new JavaShieldTransport.Session("synthetic",original.replace("ada@example.invalid","[fixture-mask]"),original);}
+   @Override String restore(JavaShieldTransport.Session masked,String processed){return processed.replace("[fixture-mask]","ada@example.invalid");}
+  };
+  var r=new GatewayService.Request("NextAI","chat","CONFIDENTIAL",Registry.PUBLIC_LLAMA_MODEL,Registry.STRICT_LOCAL_ID,"Contact ada@example.invalid",32);
+  assertThrows(ResponseStatusException.class,()->new GatewayService(cfg,local).generate(r));
+  assertEquals(0,calls.get());
+  var live=new GatewayService(cfg,local,null,null,fixture);
+  assertThrows(ResponseStatusException.class,()->live.generate(new GatewayService.Request(r.module(),r.purpose(),"PUBLIC",r.modelId(),r.connectionId(),r.text(),r.maxOutputTokens())));
+  assertEquals(0,calls.get());
+  assertEquals("processed ada@example.invalid",live.generate(r).text());
+  assertEquals(1,calls.get());
+ }
 }

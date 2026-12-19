@@ -22,4 +22,12 @@ class ModelDiscoveryApi {
   access.require(jwt,"view");
   return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(discovery.report());
  }
+ @PostMapping("/refresh") ResponseEntity<ModelDiscovery.Report> refresh(@AuthenticationPrincipal Jwt jwt){
+  access.require(jwt,"view");
+  return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(discovery.refreshNow());
+ }
+ @PostMapping("/scan") ResponseEntity<ModelDiscovery.ScanReport> scan(@AuthenticationPrincipal Jwt jwt){
+  access.require(jwt,"view");
+  return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(discovery.scan());
+ }
 }

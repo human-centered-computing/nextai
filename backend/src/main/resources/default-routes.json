@@ -1,4 +1,19 @@
 {
+  "llama-confidential": {
+    "name": "llama.cpp · Qwen3 0.6B · NextShield",
+    "modelId": "qwen3-06b-llama",
+    "connectionId": "llama-confidential-local"
+  },
+  "llama-public": {
+    "name": "llama.cpp · Qwen3 0.6B",
+    "modelId": "qwen3-06b-llama",
+    "connectionId": "llama-public-local"
+  },
+  "ollama-public": {
+    "name": "Ollama · Qwen3 0.6B",
+    "modelId": "qwen3-06b-ollama",
+    "connectionId": "ollama-public-local"
+  },
   "codex-cli": {
     "name": "Codex CLI",
     "modelId": "codex-subscription-default",
